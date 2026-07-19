@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f7f8f3;
+  --color-surface: #ffffff;
+  --color-line: #dde2dc;
+  --color-line-soft: #efeeeb;
+  --color-line-faint: #e7e5e2;
+
+  --color-ink-900: #171a1f;
+  --color-ink-700: #2f2f2f;
+  --color-ink-500: #626a73;
+  --color-ink-400: #7d7772;
+  --color-ink-300: #8a9199;
+  --color-ink-200: #9b9690;
+  --color-ink-100: #b8b3ad;
+
+  --color-brand-50: #eef4f1;
+  --color-brand-100: #f7f8f3;
+  --color-brand-200: #ccebe2;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e59;
+  --color-brand-900: #134e4a;
+
+  --color-danger-50: #fef2f2;
+  --color-danger-200: #fecaca;
+  --color-danger-700: #b42318;
+  --color-danger-900: #7a271a;
+
+  --color-row-hover: #fbfaf8;
+}
+
+/* Base resets live in @layer base so Tailwind utilities can override them.
+   (Unlayered CSS would otherwise beat every utility in Tailwind v4.) */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    min-height: 100vh;
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink-900);
+    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter",
+      "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+.focus-ring:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--color-brand-700) 28%, transparent);
+  outline-offset: 2px;
+}
+
+/* --- Landing page (route /) --- */
+@keyframes rr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rr-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-9deg);
+  }
+  50% {
+    transform: translateY(-22px) rotate(-9deg);
+  }
+}
+
+@keyframes rr-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes rr-word-enter {
+  from {
+    opacity: 0;
+    transform: translateY(55%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rr-rise {
+  opacity: 0;
+  animation: rr-rise 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.rr-float {
+  animation: rr-float 9s ease-in-out infinite;
+}
+
+.rr-marquee {
+  animation: rr-marquee 42s linear infinite;
+}
+
+.rr-word-enter {
+  animation: rr-word-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.rr-grain {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* --- Loading states --- */
+@keyframes rr-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(310%);
+  }
+}
+
+.rr-loadbar {
+  animation: rr-slide 1.15s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-rise {
+    animation: none;
+    opacity: 1;
+  }
+  .rr-float,
+  .rr-marquee,
+  .rr-word-enter {
+    animation: none;
+  }
+  .rr-loadbar {
+    animation: none;
+    width: 100%;
+  }
+}
