@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Chrome, LockKeyhole, Mail } from "lucide-react";
+import { LockKeyhole, Mail } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import {
   signInWithGoogle,
@@ -13,6 +13,29 @@ export const metadata: Metadata = {
   description: "Sign in to Raghu Rokda.",
   robots: { index: false, follow: false }
 };
+
+function GoogleMark() {
+  return (
+    <svg aria-hidden viewBox="0 0 18 18" className="size-[18px] shrink-0">
+      <path
+        fill="#4285F4"
+        d="M17.64 9.205c0-.638-.057-1.252-.164-1.841H9v3.482h4.844a4.14 4.14 0 0 1-1.797 2.715v2.258h2.909c1.702-1.567 2.684-3.874 2.684-6.614Z"
+      />
+      <path
+        fill="#34A853"
+        d="M9 18c2.43 0 4.467-.806 5.956-2.181l-2.91-2.258c-.805.54-1.835.859-3.046.859-2.344 0-4.328-1.585-5.037-3.714H.956v2.332A9 9 0 0 0 9 18Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M3.963 10.706A5.41 5.41 0 0 1 3.682 9c0-.592.102-1.168.281-1.706V4.962H.956A9 9 0 0 0 0 9c0 1.452.347 2.827.956 4.038l3.007-2.332Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M9 3.58c1.321 0 2.507.454 3.441 1.346l2.581-2.581C13.463.892 11.426 0 9 0A9 9 0 0 0 .956 4.962l3.007 2.332C4.672 5.165 6.656 3.58 9 3.58Z"
+      />
+    </svg>
+  );
+}
 
 export default async function LoginPage({
   searchParams
@@ -95,8 +118,13 @@ export default async function LoginPage({
           </div>
 
           <form action={signInWithGoogle}>
-            <button className="focus-ring flex w-full items-center justify-center gap-2 rounded-md border border-line px-4 py-2.5 text-sm font-medium hover:bg-canvas">
-              <Chrome className="size-4" />
+            <button
+              type="submit"
+              className="focus-ring group relative flex min-h-11 w-full items-center justify-center rounded-lg border border-[#dadce0] bg-white px-12 py-2.5 text-sm font-semibold text-ink-700 shadow-sm transition-all duration-150 hover:border-ink-300 hover:bg-[#f8fafd] hover:text-ink-900 hover:shadow-md active:translate-y-px active:shadow-sm"
+            >
+              <span className="absolute left-4 inline-flex size-7 items-center justify-center rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition-transform group-hover:scale-105">
+                <GoogleMark />
+              </span>
               Continue with Google
             </button>
           </form>
