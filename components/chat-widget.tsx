@@ -9,7 +9,7 @@ import { DEFAULT_PAYMENT_MODES, DEFAULT_EXPENSE_CATEGORIES } from "@/lib/expense
 import { createPlannerItems } from "@/app/actions/planner";
 import { extractPlannerItemsAction, type ExtractedItem } from "@/app/actions/assistant";
 import { formatExpenseAmount as formatCurrency } from "@/lib/expenses";
-import type { PlannerKind, AssistantKind } from "@/lib/types";
+import type { AssistantKind } from "@/lib/types";
 
 type ProposalStatus = "pending" | "added" | "cancelled";
 
@@ -33,7 +33,8 @@ const TAB_LABEL: Record<AssistantKind, string> = {
   wishlist: "Wishlist"
 };
 
-const ASK_SUGGESTIONS: Record<PlannerKind, string[]> = {
+const ASK_SUGGESTIONS: Record<AssistantKind, string[]> = {
+  expense: ["How much have I spent this salary cycle?", "How much is left in my budget?", "Which expenses are taking the biggest share?"],
   budget: [
     "What should I change first across my planner?",
     "Which budget category is slowing my goals?",
@@ -51,7 +52,8 @@ const ASK_SUGGESTIONS: Record<PlannerKind, string[]> = {
   ]
 };
 
-const INSERT_SUGGESTIONS: Record<PlannerKind, string[]> = {
+const INSERT_SUGGESTIONS: Record<AssistantKind, string[]> = {
+  expense: ["Yesterday: lunch 250 via UPI, groceries 1200 cash, cab 350 via credit card"],
   budget: [
     "Rent 15000, groceries 6000, electricity 1200",
     "Add a 500 phone recharge under Personal"
@@ -77,14 +79,12 @@ export function ChatWidget({
   budgetCategories,
   paymentModes
 }: {
-  activeTab: PlannerKind;
+  activeTab: AssistantKind;
   budgetCategories: string[];
   paymentModes: string[];
 }) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
-  const [budgetTarget, setBudgetTarget] = useState<"expense" | "budget">("expense");
-  const insertTarget: AssistantKind = activeTab === "budget" ? budgetTarget : activeTab;
   const [insertMode, setInsertMode] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -121,7 +121,7 @@ export function ChatWidget({
 
   async function handleExtract(text: string) {
     try {
-      const result = await extractPlannerItemsAction(insertTarget, text);
+      const result = await extractPlannerItemsAction(activeTab, text);
       if (!result.ok) throw new Error(result.error);
       const lead =
         result.skipped > 0
@@ -133,7 +133,7 @@ export function ChatWidget({
           id: uid(),
           role: "assistant",
           content: lead,
-          proposal: { tab: insertTarget, items: result.items, status: "pending" }
+          proposal: { tab: activeTab, items: result.items, status: "pending" }
         }
       ]);
     } catch (extractError) {
@@ -236,7 +236,7 @@ export function ChatWidget({
     );
   }
 
-  const suggestions = insertMode ? (insertTarget === "expense" ? ["Yesterday: lunch 250 via UPI, groceries 1200 cash, cab 350 via credit card"] : INSERT_SUGGESTIONS[activeTab]) : ASK_SUGGESTIONS[activeTab];
+  const suggestions = insertMode ? INSERT_SUGGESTIONS[activeTab] : ASK_SUGGESTIONS[activeTab];
 
   return (
     <div className="fixed inset-x-3 bottom-3 top-3 z-40 flex w-auto flex-col overflow-hidden rounded-lg border border-line bg-white shadow-2xl sm:inset-auto sm:bottom-5 sm:right-5 sm:top-auto sm:h-[560px] sm:max-h-[calc(100vh-2.5rem)] sm:w-[380px] sm:rounded-xl">
@@ -256,7 +256,7 @@ export function ChatWidget({
           </p>
           <p className="mt-0.5 text-xs text-ink-400">
             {insertMode
-              ? `Adding items to your ${TAB_LABEL[insertTarget]}`
+              ? `Adding items to your ${TAB_LABEL[activeTab]}`
               : `Answering from your full planner · ${TAB_LABEL[activeTab]} open`}
           </p>
         </div>
@@ -275,8 +275,8 @@ export function ChatWidget({
           <div className="space-y-3">
             <p className="text-sm text-ink-500">
               {insertMode
-                ? `Describe the items to add to your ${TAB_LABEL[insertTarget]} — I'll show them for you to review and confirm.`
-                : "Ask across your budget, debts and wishlist — I'll answer from your own data."}
+                ? `Describe the items to add to your ${TAB_LABEL[activeTab]} — I'll show them for you to review and confirm.`
+                : "Ask across your expenses, budget, debts and wishlist — I'll answer from your own data."}
             </p>
             <div className="flex flex-col gap-2">
               {suggestions.map((suggestion) => (
@@ -347,11 +347,6 @@ export function ChatWidget({
         }}
         className="border-t border-line-faint p-3"
       >
-        {insertMode && activeTab === "budget" && <label className="mb-2 flex items-center gap-2 text-xs">Add to
-          <select aria-label="Insertion destination" value={budgetTarget} onChange={e => setBudgetTarget(e.target.value as "expense" | "budget")} className="focus-ring rounded border border-line p-1">
-            <option value="expense">Expense tracker</option><option value="budget">Monthly plan</option>
-          </select>
-        </label>}
         <div className="mb-2 flex items-center justify-between">
           <span className="text-xs font-medium text-ink-500">
             {insertMode ? "Insert mode — add items" : "Ask mode — full planner"}
@@ -387,8 +382,8 @@ export function ChatWidget({
             maxLength={insertMode ? 4000 : 2000}
             placeholder={
               insertMode
-                ? `Describe items to add to ${TAB_LABEL[insertTarget].toLowerCase()}…`
-                : "Ask about budget, debt, or wishlist…"
+                ? `Describe items to add to ${TAB_LABEL[activeTab].toLowerCase()}…`
+                : "Ask about expenses, budget, debt, or wishlist…"
             }
             className="focus-ring max-h-28 min-h-9 flex-1 resize-none rounded-md border border-line px-3 py-2 text-sm placeholder:text-[13px]"
           />

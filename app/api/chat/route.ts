@@ -2,13 +2,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { fetchDashboardData } from "@/lib/queries";
-import { plannerKindSchema } from "@/lib/validation";
+import { assistantKindSchema } from "@/lib/validation";
 import { buildSystemPrompt } from "@/lib/ai/context";
 import { generateInsight, type ChatMessage } from "@/lib/ai/insight";
 import { isAIConfigured } from "@/lib/ai/provider";
 
 const bodySchema = z.object({
-  tab: plannerKindSchema,
+  tab: assistantKindSchema,
   messages: z
     .array(
       z.object({

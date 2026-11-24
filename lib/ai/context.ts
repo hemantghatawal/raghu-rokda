@@ -6,9 +6,10 @@ import {
   formatMonthYear
 } from "@/lib/finance";
 import type { DashboardData } from "@/lib/queries";
-import type { PlannerKind } from "@/lib/types";
+import type { AssistantKind } from "@/lib/types";
 
-const TAB_LABEL: Record<PlannerKind, string> = {
+const TAB_LABEL: Record<AssistantKind, string> = {
+  expense: "Expenses",
   budget: "Monthly Budget",
   debt: "Debt Management",
   wishlist: "Wishlist"
@@ -22,7 +23,7 @@ STRICT RULES — follow exactly:
 - NEVER invent, assume, or give examples of items, categories or amounts the user does not have.
 - If the relevant list is empty, say plainly that they have not added anything yet and suggest they add items. Do NOT make up sample data.
 - If a question cannot be answered from the DATA, say you do not have that information.
-- You have all three planner sections. Synthesize across budget, debts and wishlist when the user's question asks about tradeoffs or priorities.
+- You have all four planner sections. Synthesize across expenses, budget, debts and wishlist when the user's question asks about tradeoffs or priorities.
 - All amounts are in Indian Rupees (INR). Keep answers short and practical — a few sentences or a tight bullet list.
 - Do not give regulated investment, tax, or legal advice.`;
 
@@ -32,7 +33,7 @@ function formatPercent(value: number | null) {
 }
 
 /** Builds the system prompt: assistant instructions + a whole-planner snapshot. */
-export function buildSystemPrompt(tab: PlannerKind, data: DashboardData): string {
+export function buildSystemPrompt(tab: AssistantKind, data: DashboardData): string {
   const forecast = buildForecast({
     monthlySalary: data.profile.monthly_salary,
     budgetItems: data.budgetItems,

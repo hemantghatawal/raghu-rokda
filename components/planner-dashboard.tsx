@@ -20,7 +20,8 @@ import type {
   DashboardDebtItem,
   DashboardProfile,
   DashboardWishlistItem,
-  PlannerKind
+  PlannerKind,
+  AssistantKind
 } from "@/lib/types";
 
 type DashboardProps = {
@@ -34,7 +35,8 @@ type DashboardProps = {
 };
 
 const TABS = [
-  { kind: "budget" as const, label: "Expenses & budget" },
+  { kind: "expense" as const, label: "Expenses" },
+  { kind: "budget" as const, label: "Monthly Budget" },
   { kind: "debt" as const, label: "Debt Management" },
   { kind: "wishlist" as const, label: "Wishlist" }
 ];
@@ -102,7 +104,7 @@ export function PlannerDashboard({
   categories,
   budgetCategories
 }: DashboardProps) {
-  const [activeTab, setActiveTab] = useState<PlannerKind>("budget");
+  const [activeTab, setActiveTab] = useState<AssistantKind>("expense");
   const [isManagingCategories, setIsManagingCategories] = useState(false);
   const [, startTransition] = useTransition();
 
@@ -165,8 +167,9 @@ export function PlannerDashboard({
     });
   }
 
-  const tabCounts: Record<PlannerKind, number> = {
-    budget: expenses.length,
+  const tabCounts: Record<AssistantKind, number> = {
+    expense: expenses.length,
+    budget: budgetView.length,
     debt: debtView.length,
     wishlist: wishlistView.length
   };
@@ -221,9 +224,9 @@ export function PlannerDashboard({
         </div>
 
         <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
-          {activeTab === "budget" ? (
-            <>
+          {activeTab === "expense" ? (
             <ExpenseTracker expenses={expenses} salaryDay={profile.salary_day} budgetTotal={forecast.budgetTotal} categories={budgetCategories} />
+          ) : activeTab === "budget" ? (
             <PlannerSection
               {...budgetConfig}
               items={budgetView}
@@ -248,7 +251,6 @@ export function PlannerDashboard({
                 />
               }
             />
-            </>
           ) : activeTab === "debt" ? (
             <PlannerSection
               {...debtConfig}

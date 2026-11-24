@@ -72,7 +72,8 @@ npm run lint
 
 ### Expense tracker and salary cycles
 
-The first of the three planner tabs is **Expenses & budget**. Actual transactions
+The four planner tabs are **Expenses**, **Monthly Budget**, **Debt Management**,
+and **Wishlist**, with Expenses selected by default. Actual transactions
 are stored separately from recurring monthly budget allocations. Transactions
 support date, name, amount (including paise), category, payment mode, and notes;
 custom category and payment values from saved expenses are offered again.
@@ -87,8 +88,8 @@ Fresh installations can use the updated `supabase/schema.sql`. The migration add
 `profiles.salary_day` and the owner-protected `expenses` table without modifying
 existing planner rows. Existing users default to salary day 1.
 
-In the assistant, enable Insert mode and select **Expense tracker** to describe
+Open the **Expenses** tab and enable Insert mode in the assistant to describe
 up to 25 purchases. Review or edit dates, amounts, categories, payment modes, and
 notes, remove unwanted rows, then choose **Confirm & add**. Extraction performs
 no writes; confirmation inserts the validated batch in one database statement.
-The **Monthly plan** destination remains available for planned allocations.
+Open **Monthly Budget** to add planned allocations through the assistant instead.
