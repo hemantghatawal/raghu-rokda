@@ -3,6 +3,7 @@
 import { useMemo, useOptimistic, useState, useTransition } from "react";
 import { Settings2 } from "lucide-react";
 import { reorderItems } from "@/app/actions/planner";
+import { ExpenseTracker } from "@/components/expense-tracker";
 import { ChatWidget } from "@/components/chat-widget";
 import { DashboardSummary } from "@/components/planner-dashboard-parts/dashboard-summary";
 import { CategoryManager } from "@/components/planner-dashboard-parts/category-manager";
@@ -23,6 +24,7 @@ import type {
 } from "@/lib/types";
 
 type DashboardProps = {
+  expenses: import("@/lib/types").Expense[];
   profile: DashboardProfile;
   budgetItems: DashboardBudgetItem[];
   debtItems: DashboardDebtItem[];
@@ -32,7 +34,7 @@ type DashboardProps = {
 };
 
 const TABS = [
-  { kind: "budget" as const, label: "Monthly Budget" },
+  { kind: "budget" as const, label: "Expenses & budget" },
   { kind: "debt" as const, label: "Debt Management" },
   { kind: "wishlist" as const, label: "Wishlist" }
 ];
@@ -92,6 +94,7 @@ function SavingsFooter({
 }
 
 export function PlannerDashboard({
+  expenses,
   profile,
   budgetItems,
   debtItems,
@@ -163,7 +166,7 @@ export function PlannerDashboard({
   }
 
   const tabCounts: Record<PlannerKind, number> = {
-    budget: budgetView.length,
+    budget: expenses.length,
     debt: debtView.length,
     wishlist: wishlistView.length
   };
@@ -219,6 +222,8 @@ export function PlannerDashboard({
 
         <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
           {activeTab === "budget" ? (
+            <>
+            <ExpenseTracker expenses={expenses} salaryDay={profile.salary_day} budgetTotal={forecast.budgetTotal} categories={budgetCategories} />
             <PlannerSection
               {...budgetConfig}
               items={budgetView}
@@ -243,6 +248,7 @@ export function PlannerDashboard({
                 />
               }
             />
+            </>
           ) : activeTab === "debt" ? (
             <PlannerSection
               {...debtConfig}
@@ -273,7 +279,7 @@ export function PlannerDashboard({
         </div>
       </div>
 
-      <ChatWidget activeTab={activeTab} budgetCategories={budgetCategories} />
+      <ChatWidget activeTab={activeTab} budgetCategories={[...new Set([...budgetCategories, ...expenses.map(item => item.category)])]} paymentModes={[...new Set(expenses.map(item => item.payment_mode))]} />
       {isManagingCategories ? (
         <CategoryManager categories={categories} onClose={() => setIsManagingCategories(false)} />
       ) : null}

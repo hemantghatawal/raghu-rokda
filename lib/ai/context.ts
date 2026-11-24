@@ -1,3 +1,4 @@
+import { budgetCycle, todayInIndia } from "@/lib/expenses";
 import {
   buildForecast,
   buildPlannerSummary,
@@ -46,12 +47,17 @@ export function buildSystemPrompt(tab: PlannerKind, data: DashboardData): string
     forecast
   });
 
+  const cycle = budgetCycle(data.profile.salary_day);
+  const expenses = data.expenses.filter(item => item.date >= cycle.start && item.date <= cycle.end);
+  const spent = expenses.reduce((sum, item) => sum + item.amount, 0);
   const lines: string[] = [
     BASE_PROMPT,
     "",
     "=== DATA ===",
     `The user is currently viewing the "${TAB_LABEL[tab]}" tab. Use that as UI context, but answer from the whole planner when useful.`,
     `Monthly salary: ${formatCurrency(data.profile.monthly_salary)}.`,
+    `Today in Asia/Kolkata: ${todayInIndia()}. Salary day: ${data.profile.salary_day}. Budget cycle: ${cycle.start} through ${cycle.end} inclusive.`,
+    `Actual spending this cycle: ${spent} INR. Remaining against the monthly plan: ${summary.budgetTotal - spent} INR. Actual spending is separate from planned budget rows; do not add them together.`,
     `Current month: ${formatMonthYear(new Date())}.`,
     `Monthly budget total: ${formatCurrency(summary.budgetTotal)}.`,
     `Projected monthly savings: ${formatCurrency(summary.monthlySavings)} (${formatPercent(summary.savingsRatePercent)} savings rate).`,
@@ -79,6 +85,8 @@ export function buildSystemPrompt(tab: PlannerKind, data: DashboardData): string
   lines.push("");
   appendWishlistData(lines, data, forecast);
 
+  lines.push(`ACTUAL EXPENSES IN THIS CYCLE: ${expenses.length} total. Latest ${Math.min(expenses.length, 100)} listed below; totals above include all expenses.`);
+  for (const item of expenses.slice(0, 100)) lines.push(JSON.stringify({ date: item.date, name: item.name, amount: item.amount, category: item.category, payment_mode: item.payment_mode, notes: item.details }));
   lines.push("=== END DATA ===");
   return lines.join("\n");
 }

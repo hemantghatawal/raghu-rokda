@@ -69,3 +69,26 @@ npm run typecheck
 npm run test
 npm run lint
 ```
+
+### Expense tracker and salary cycles
+
+The first of the three planner tabs is **Expenses & budget**. Actual transactions
+are stored separately from recurring monthly budget allocations. Transactions
+support date, name, amount (including paise), category, payment mode, and notes;
+custom category and payment values from saved expenses are offered again.
+Use the profile settings to choose a salary day (1–31). Each budget cycle runs
+from that day through the day before the next payday; short months clamp payday
+to their last day. Dates default to Asia/Kolkata. Historical comparisons use the
+current monthly budget plan, not a historical budget snapshot.
+
+For an existing database, apply
+`supabase/migrations/20261124000000_expense_tracker.sql` before running this version.
+Fresh installations can use the updated `supabase/schema.sql`. The migration adds
+`profiles.salary_day` and the owner-protected `expenses` table without modifying
+existing planner rows. Existing users default to salary day 1.
+
+In the assistant, enable Insert mode and select **Expense tracker** to describe
+up to 25 purchases. Review or edit dates, amounts, categories, payment modes, and
+notes, remove unwanted rows, then choose **Confirm & add**. Extraction performs
+no writes; confirmation inserts the validated batch in one database statement.
+The **Monthly plan** destination remains available for planned allocations.

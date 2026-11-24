@@ -1,14 +1,17 @@
+import { todayInIndia, DEFAULT_PAYMENT_MODES } from "@/lib/expenses";
 import { generateText } from "ai";
 import { getLanguageModel } from "./provider";
-import type { PlannerKind } from "@/lib/types";
+import type { AssistantKind } from "@/lib/types";
 
-const TAB_LABEL: Record<PlannerKind, string> = {
+const TAB_LABEL: Record<AssistantKind, string> = {
+  expense: "Expense tracker",
   budget: "Monthly Budget",
   debt: "Debt Management",
   wishlist: "Wishlist"
 };
 
-const ITEM_SHAPE: Record<PlannerKind, string> = {
+const ITEM_SHAPE: Record<AssistantKind, string> = {
+  expense: '{ "name": string, "amount": number, "date": "YYYY-MM-DD", "category": string, "payment_mode": string, "details": string|null }',
   budget:
     '{ "name": string, "emoji": string|null, "amount": number, "category": string, "details": string|null }',
   debt:
@@ -19,7 +22,7 @@ const ITEM_SHAPE: Record<PlannerKind, string> = {
 /** Asks the model to turn free text into structured planner rows.
  *  Returns the raw parsed JSON array — caller validates each element. */
 export async function extractPlannerItems(params: {
-  tab: PlannerKind;
+  tab: AssistantKind;
   text: string;
   budgetCategories: string[];
 }): Promise<unknown[]> {
@@ -32,12 +35,17 @@ export async function extractPlannerItems(params: {
     "emoji: one single relevant emoji character, or null if unsure.",
     "details: any extra note the user gave, otherwise null."
   ];
-  if (tab === "budget") {
+  if (tab === "budget" || tab === "expense") {
     rules.push(
       budgetCategories.length > 0
         ? `category: reuse one of these when it fits — [${budgetCategories.join(", ")}] — otherwise pick a short sensible category.`
         : "category: pick a short, sensible category for the item."
     );
+  }
+  if (tab === "expense") {
+    rules.push(`Today in Asia/Kolkata is ${todayInIndia()}. Resolve relative dates against today; use today only when no date is stated.`,
+      `payment_mode: use the stated method, matching ${DEFAULT_PAYMENT_MODES.join(", ")} when appropriate. If unspecified use Other.`,
+      "Extract at most 25 expenses. Preserve each distinct purchase and its notes. Do not invent amounts.");
   }
   if (tab === "debt") {
     rules.push(
@@ -62,7 +70,7 @@ If the message contains no addable items, respond with exactly: []`;
     system,
     messages: [{ role: "user", content: text }],
     temperature: 0,
-    maxOutputTokens: 900
+    maxOutputTokens: 6000
   });
 
   return parseJsonArray(raw);
