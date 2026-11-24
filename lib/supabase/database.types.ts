@@ -3,10 +3,17 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 export type Database = {
   public: {
     Tables: {
+      expenses: {
+        Row: { id: string; user_id: string; date: string; name: string; amount: number; category: string; payment_mode: string; details: string | null; created_at: string };
+        Insert: { id?: string; user_id: string; date: string; name: string; amount: number; category: string; payment_mode: string; details?: string | null; created_at?: string };
+        Update: { date?: string; name?: string; amount?: number; category?: string; payment_mode?: string; details?: string | null };
+        Relationships: [];
+      };
       profiles: {
         Row: {
           id: string;
           user_id: string;
+          salary_day: number;
           monthly_salary: number;
           working_days_per_month: number;
           working_hours_per_day: number;
@@ -17,6 +24,7 @@ export type Database = {
         Insert: {
           id?: string;
           user_id: string;
+          salary_day?: number;
           monthly_salary?: number;
           working_days_per_month?: number;
           working_hours_per_day?: number;
@@ -27,6 +35,7 @@ export type Database = {
         Update: {
           id?: string;
           user_id?: string;
+          salary_day?: number;
           monthly_salary?: number;
           working_days_per_month?: number;
           working_hours_per_day?: number;

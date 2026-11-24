@@ -48,6 +48,7 @@ const emojiField: z.ZodType<string | null, z.ZodTypeDef, unknown> = z
   .transform((v): string | null => (v === undefined || v === null || v === "" ? null : v));
 
 export type ProfileInput = {
+  salary_day: number;
   monthly_salary: number;
   working_days_per_month: number;
   working_hours_per_day: number;
@@ -84,6 +85,7 @@ export type WishlistItemInput = {
 };
 
 export const profileSchema: z.ZodType<ProfileInput, z.ZodTypeDef, unknown> = z.object({
+  salary_day: z.coerce.number().int().min(1).max(31).default(1),
   monthly_salary: z.coerce.number().finite().min(0, "Salary cannot be negative"),
   working_days_per_month: z.coerce
     .number()
@@ -169,3 +171,17 @@ export const wishlistItemPatchSchema: z.ZodType<WishlistItemPatch, z.ZodTypeDef,
     is_active: z.boolean()
   })
   .partial();
+
+export const expenseSchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a valid date").refine(value => {
+    const date = new Date(value + "T00:00:00Z");
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+  }, "Use a valid calendar date"),
+  name: nameField,
+  amount: money.max(9999999999.99).multipleOf(0.01),
+  category: categoryField,
+  payment_mode: z.string().trim().min(1, "Payment mode is required").max(60),
+  details: detailsField
+});
+export type ExpenseInput = z.infer<typeof expenseSchema>;
+export const assistantKindSchema = z.enum(["expense", "budget", "debt", "wishlist"]);

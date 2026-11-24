@@ -18,6 +18,7 @@ describe("validation", () => {
   it("profileSchema coerces and rejects negatives", () => {
     expect(profileSchema.parse({ monthly_salary: "50000" })).toEqual({
       monthly_salary: 50000,
+      salary_day: 1,
       working_days_per_month: 22,
       working_hours_per_day: 8
     });

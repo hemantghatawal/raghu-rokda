@@ -6,11 +6,14 @@ export type BudgetItem = Database["public"]["Tables"]["budget_items"]["Row"];
 export type DebtItem = Database["public"]["Tables"]["debt_items"]["Row"];
 export type WishlistItem = Database["public"]["Tables"]["wishlist_items"]["Row"];
 
+export type Expense = Database["public"]["Tables"]["expenses"]["Row"];
+export type AssistantKind = PlannerKind | "expense";
+
 export type PlannerKind = "budget" | "debt" | "wishlist";
 
 export type DashboardProfile = Pick<
   Profile,
-  "monthly_salary" | "working_days_per_month" | "working_hours_per_day" | "currency"
+  "salary_day" | "monthly_salary" | "working_days_per_month" | "working_hours_per_day" | "currency"
 >;
 export type DashboardCategory = Pick<
   Category,

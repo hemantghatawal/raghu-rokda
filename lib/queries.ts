@@ -15,6 +15,7 @@ import type {
 } from "@/lib/types";
 
 export type DashboardData = {
+  expenses: import("@/lib/types").Expense[];
   profile: DashboardProfile;
   budgetItems: DashboardBudgetItem[];
   debtItems: DashboardDebtItem[];
@@ -33,10 +34,10 @@ export async function fetchDashboardData(userId: string): Promise<DashboardLoadR
   const initializationResult = await supabase.rpc("ensure_user_finances");
   if (initializationResult.error) return { ok: false, error: initializationResult.error.message };
 
-  const [profileResult, categoryResult, budgetResult, debtResult, wishlistResult] = await Promise.all([
+  const [profileResult, categoryResult, budgetResult, debtResult, wishlistResult, expenseResult] = await Promise.all([
     supabase
       .from("profiles")
-      .select("monthly_salary,working_days_per_month,working_hours_per_day,currency")
+      .select("salary_day,monthly_salary,working_days_per_month,working_hours_per_day,currency")
       .eq("user_id", userId)
       .maybeSingle(),
     supabase
@@ -62,11 +63,12 @@ export async function fetchDashboardData(userId: string): Promise<DashboardLoadR
       .select("id,name,emoji,amount,details,is_active,sort_order")
       .eq("user_id", userId)
       .order("sort_order")
-      .order("id")
+      .order("id"),
+    fetchExpenses(supabase, userId)
   ]);
 
   const firstError =
-    profileResult.error ?? categoryResult.error ?? budgetResult.error ?? debtResult.error ?? wishlistResult.error;
+    expenseResult.error ?? profileResult.error ?? categoryResult.error ?? budgetResult.error ?? debtResult.error ?? wishlistResult.error;
   if (firstError) return { ok: false, error: firstError.message };
 
   const categories = (categoryResult.data ?? []).map(normalizeCategory);
@@ -82,6 +84,7 @@ export async function fetchDashboardData(userId: string): Promise<DashboardLoadR
   return {
     ok: true,
     data: {
+      expenses: (expenseResult.data ?? []).map(item => ({ ...item, amount: Number(item.amount) })),
       profile: normalizeProfile(profileResult.data),
       categories,
       budgetItems,
@@ -90,4 +93,18 @@ export async function fetchDashboardData(userId: string): Promise<DashboardLoadR
       budgetCategories
     }
   };
+}
+
+// Page explicitly: Supabase's default row limit must not silently truncate cycle totals.
+async function fetchExpenses(supabase: Awaited<ReturnType<typeof createClient>>, userId: string) {
+  const items: import("@/lib/types").Expense[] = [];
+  const pageSize = 500;
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await supabase.from("expenses").select("*")
+      .eq("user_id", userId).order("date", { ascending: false }).order("id")
+      .range(from, from + pageSize - 1);
+    if (error) return { data: null, error };
+    items.push(...data);
+    if (data.length < pageSize) return { data: items, error: null };
+  }
 }
