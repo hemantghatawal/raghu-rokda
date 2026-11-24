@@ -20,6 +20,7 @@ export default async function QuotesPage() {
     likeCounts[row.quote_id] = Number(row.like_count);
   }
 
+  let salaryDay = 1;
   let monthlySalary = 0;
   let workingDaysPerMonth = 22;
   let workingHoursPerDay = 8;
@@ -28,11 +29,12 @@ export default async function QuotesPage() {
     const [profileResult, likesResult] = await Promise.all([
       supabase
         .from("profiles")
-        .select("monthly_salary,working_days_per_month,working_hours_per_day")
+        .select("salary_day,monthly_salary,working_days_per_month,working_hours_per_day")
         .eq("user_id", user.id)
         .maybeSingle(),
       supabase.from("quote_likes").select("quote_id").eq("user_id", user.id)
     ]);
+    salaryDay = profileResult.data?.salary_day ?? 1;
     monthlySalary = profileResult.data?.monthly_salary ?? 0;
     workingDaysPerMonth = profileResult.data?.working_days_per_month ?? 22;
     workingHoursPerDay = profileResult.data?.working_hours_per_day ?? 8;
@@ -42,6 +44,7 @@ export default async function QuotesPage() {
   return (
     <AppShell
       userEmail={user?.email ?? undefined}
+      salaryDay={salaryDay}
       monthlySalary={monthlySalary}
       workingDaysPerMonth={workingDaysPerMonth}
       workingHoursPerDay={workingHoursPerDay}

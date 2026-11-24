@@ -8,6 +8,7 @@ import { formatCurrency } from "@/lib/finance";
 
 type HeaderProfileProps = {
   userEmail: string;
+  salaryDay: number;
   monthlySalary: number;
   workingDaysPerMonth: number;
   workingHoursPerDay: number;
@@ -15,11 +16,13 @@ type HeaderProfileProps = {
 
 export function HeaderProfile({
   userEmail,
+  salaryDay = 1,
   monthlySalary,
   workingDaysPerMonth,
   workingHoursPerDay
 }: HeaderProfileProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [salaryDayDraft, setSalaryDayDraft] = useState(String(salaryDay));
   const [salaryDraft, setSalaryDraft] = useState(String(monthlySalary));
   const [daysDraft, setDaysDraft] = useState(String(workingDaysPerMonth));
   const [hoursDraft, setHoursDraft] = useState(String(workingHoursPerDay));
@@ -34,10 +37,11 @@ export function HeaderProfile({
     : 0;
 
   useEffect(() => {
+    setSalaryDayDraft(String(salaryDay));
     setSalaryDraft(String(monthlySalary));
     setDaysDraft(String(workingDaysPerMonth));
     setHoursDraft(String(workingHoursPerDay));
-  }, [monthlySalary, workingDaysPerMonth, workingHoursPerDay]);
+  }, [salaryDay, monthlySalary, workingDaysPerMonth, workingHoursPerDay]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -92,6 +96,11 @@ export function HeaderProfile({
                 value={salaryDraft}
                 onChange={(event) => setSalaryDraft(event.target.value)}
               />
+            </label>
+            <label className="grid gap-1 text-xs text-ink-500">
+              Salary day of month
+              <input name="salary_day" type="number" min="1" max="31" step="1" required value={salaryDayDraft} onChange={event => setSalaryDayDraft(event.target.value)} className="focus-ring rounded-md border border-line px-3 py-2 text-sm" />
+              <span>Budget resets on this day. Shorter months use their last day.</span>
             </label>
             <div className="grid grid-cols-2 gap-2">
               <label className="grid gap-1 text-xs font-medium uppercase tracking-wide text-ink-400">

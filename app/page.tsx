@@ -26,6 +26,7 @@ export default async function Home() {
   return (
     <AppShell
       userEmail={userEmail}
+      salaryDay={result.data.profile.salary_day}
       monthlySalary={result.data.profile.monthly_salary}
       workingDaysPerMonth={result.data.profile.working_days_per_month}
       workingHoursPerDay={result.data.profile.working_hours_per_day}

@@ -6,6 +6,7 @@ import { HeaderProfile } from "@/components/header-profile";
 type AppShellProps = {
   children: ReactNode;
   userEmail?: string;
+  salaryDay?: number;
   monthlySalary?: number;
   workingDaysPerMonth?: number;
   workingHoursPerDay?: number;
@@ -14,6 +15,7 @@ type AppShellProps = {
 export function AppShell({
   children,
   userEmail,
+  salaryDay = 1,
   monthlySalary,
   workingDaysPerMonth,
   workingHoursPerDay
@@ -44,6 +46,7 @@ export function AppShell({
             {userEmail ? (
               <HeaderProfile
                 userEmail={userEmail}
+                salaryDay={salaryDay}
                 monthlySalary={monthlySalary ?? 0}
                 workingDaysPerMonth={workingDaysPerMonth ?? 22}
                 workingHoursPerDay={workingHoursPerDay ?? 8}

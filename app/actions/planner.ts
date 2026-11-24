@@ -82,7 +82,7 @@ export async function updateSalary(formData: FormData) {
   const { supabase, user } = await requireUser();
   const parsed = parseOrThrow(
     profileSchema,
-    readFields(formData, ["monthly_salary", "working_days_per_month", "working_hours_per_day"])
+    readFields(formData, ["salary_day", "monthly_salary", "working_days_per_month", "working_hours_per_day"])
   );
 
   const { error } = await supabase
