@@ -32,6 +32,17 @@ export async function updateExpense(id: string, input: unknown) {
   revalidatePath("/");
 }
 
+/** Patch only the edited property so parallel cell saves never overwrite other fields. */
+export async function updateExpenseFields(id: string, input: unknown) {
+  const itemId = uuidSchema.parse(id);
+  const patch = parseOrThrow(expenseSchema.partial().strict(), input);
+  if (Object.keys(patch).length === 0) throw new Error("No expense property to update.");
+  const { supabase, user } = await session();
+  const { error } = await supabase.from("expenses").update(patch).eq("id", itemId).eq("user_id", user.id).select("id").single();
+  if (error) throw new Error(error.message);
+  revalidatePath("/");
+}
+
 export async function deleteExpense(id: string) {
   const itemId = uuidSchema.parse(id);
   const { supabase, user } = await session();
