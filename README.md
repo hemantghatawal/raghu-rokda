@@ -93,3 +93,11 @@ up to 25 purchases. Review or edit dates, amounts, categories, payment modes, an
 notes, remove unwanted rows, then choose **Confirm & add**. Extraction performs
 no writes; confirmation inserts the validated batch in one database statement.
 Open **Monthly Budget** to add planned allocations through the assistant instead.
+
+The Expenses tab uses a database-style table: click any property to edit it,
+press Enter (Ctrl/Cmd+Enter for notes) or leave the cell to save, and press Escape
+to cancel. Failed saves keep the draft available for correction or retry.
+Use New to enter a transaction directly in the table; category and payment mode
+accept both existing values and custom text. Search, property filters, and sort
+controls change the visible rows and table sum, while salary-cycle totals always
+include every expense in the period.
