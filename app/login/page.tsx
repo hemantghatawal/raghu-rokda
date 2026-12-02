@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { LockKeyhole, Mail } from "lucide-react";
+import { LockKeyhole, Mail, ShieldCheck } from "lucide-react";
+import { BrandLink } from "@/components/brand-link";
+import { AuthSubmit } from "@/components/auth-submit";
+import { safeRedirectPath } from "@/lib/redirects";
 import { createClient } from "@/lib/supabase/server";
 import {
   signInWithGoogle,
@@ -40,46 +43,42 @@ function GoogleMark() {
 export default async function LoginPage({
   searchParams
 }: {
-  searchParams: Promise<{ message?: string }>;
+  searchParams: Promise<{ message?: string; next?: string }>;
 }) {
   const supabase = await createClient();
   const {
     data: { user }
   } = await supabase.auth.getUser();
 
-  if (user) {
-    redirect("/");
-  }
-
-  const { message } = await searchParams;
+  const { message, next } = await searchParams;
+  const returnPath = safeRedirectPath(next);
+  if (user) redirect("/");
 
   return (
-    <main className="min-h-screen bg-canvas px-5 py-12 text-ink-900">
-      <section className="mx-auto flex min-h-[calc(100vh-6rem)] max-w-md flex-col items-center justify-center">
-        <div className="mb-6 flex items-center gap-2">
-          <span
-            aria-hidden
-            className="inline-flex size-8 items-center justify-center rounded-md bg-ink-900 text-sm font-semibold text-white"
-          >
-            ₹₹
-          </span>
-          <span className="text-lg font-medium">Raghu Rokda</span>
-        </div>
+    <main className="mx-auto min-h-dvh max-w-6xl px-4 pb-10 pt-4 sm:px-6 sm:pt-6">
+      <BrandLink />
+      <div className="mt-8 grid items-start gap-7 lg:mt-14 lg:grid-cols-[1fr_0.8fr] lg:gap-12">
+        <section className="order-2 rounded-2xl bg-brand-900 p-6 text-white sm:p-10 lg:order-1 lg:min-h-[31rem]">
+          <h2 className="rr-display max-w-[13ch] text-3xl font-semibold leading-tight sm:text-5xl">Make a plan for your next payday.</h2>
+          <p className="mt-4 max-w-[38ch] text-base leading-7 text-white/80">Pick up your budget, keep track of what you owe, and see what’s left to save.</p>
+          <p className="mt-6 flex items-center gap-2 text-sm text-white/85 lg:mt-12"><ShieldCheck className="size-4" aria-hidden /> Your planner is private to your account.</p>
+        </section>
 
-        <div className="w-full rounded-lg border border-line bg-white p-6 shadow-sm">
+        <section aria-labelledby="signin-title" className="rr-surface order-1 p-5 sm:p-7 lg:order-2">
           <div className="mb-5">
-            <h1 className="text-xl font-semibold">Welcome back</h1>
-            <p className="mt-1 text-sm text-ink-400">Sign in to continue to your planner.</p>
+            <h1 id="signin-title" className="rr-display text-3xl font-semibold">Sign in</h1>
+            <p className="mt-1 text-sm text-ink-400">Open your Raghu Rokda planner.</p>
           </div>
 
           {message ? (
-            <div className="mb-4 rounded-md border border-line bg-canvas p-3 text-sm text-ink-700">
+            <div role="status" className="mb-4 rounded-md border border-line bg-canvas p-3 text-sm text-ink-700">
               {message}
             </div>
           ) : null}
 
           <form action={signInWithPassword} className="grid gap-3">
-            <label className="grid gap-1 text-xs font-medium uppercase tracking-wide text-ink-400">
+            <input type="hidden" name="next" value={returnPath} />
+            <label className="grid gap-1 text-sm font-semibold text-ink-700">
               Email
               <span className="relative">
                 <Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-300" />
@@ -92,7 +91,7 @@ export default async function LoginPage({
                 />
               </span>
             </label>
-            <label className="grid gap-1 text-xs font-medium uppercase tracking-wide text-ink-400">
+            <label className="grid gap-1 text-sm font-semibold text-ink-700">
               Password
               <span className="relative">
                 <LockKeyhole className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-300" />
@@ -106,9 +105,7 @@ export default async function LoginPage({
                 />
               </span>
             </label>
-            <button className="focus-ring mt-1 rounded-md bg-ink-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-ink-700">
-              Sign in
-            </button>
+            <AuthSubmit label="Sign in" pendingLabel="Signing in…" className="rr-primary mt-1" />
           </form>
 
           <div className="my-5 flex items-center gap-3 text-xs text-ink-300">
@@ -118,31 +115,29 @@ export default async function LoginPage({
           </div>
 
           <form action={signInWithGoogle}>
-            <button
-              type="submit"
-              className="focus-ring group relative flex min-h-11 w-full items-center justify-center rounded-lg border border-[#dadce0] bg-white px-12 py-2.5 text-sm font-semibold text-ink-700 shadow-sm transition-all duration-150 hover:border-ink-300 hover:bg-[#f8fafd] hover:text-ink-900 hover:shadow-md active:translate-y-px active:shadow-sm"
-            >
-              <span className="absolute left-4 inline-flex size-7 items-center justify-center rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12)] transition-transform group-hover:scale-105">
-                <GoogleMark />
-              </span>
-              Continue with Google
-            </button>
+            <input type="hidden" name="next" value={returnPath} />
+            <AuthSubmit label="Continue with Google" pendingLabel="Opening Google…" className="rr-secondary w-full" icon={<GoogleMark />} />
           </form>
 
           <details className="mt-5 border-t border-line-faint pt-4 text-sm">
-            <summary className="cursor-pointer text-ink-400 hover:text-ink-700">
+            <summary className="focus-ring cursor-pointer rounded py-1 font-semibold text-brand-700">
               Create a new account
             </summary>
             <form action={signUpWithPassword} className="mt-3 grid gap-2">
+              <input type="hidden" name="next" value={returnPath} />
+              <label htmlFor="signup-email" className="text-sm font-semibold">Email</label>
               <input
                 className="focus-ring rounded-md border border-line px-3 py-2.5 text-sm"
                 name="email"
                 type="email"
+                id="signup-email"
                 placeholder="you@example.com"
                 autoComplete="email"
                 required
               />
+              <label htmlFor="signup-password" className="text-sm font-semibold">Password</label>
               <input
+                id="signup-password"
                 className="focus-ring rounded-md border border-line px-3 py-2.5 text-sm"
                 name="password"
                 type="password"
@@ -151,13 +146,11 @@ export default async function LoginPage({
                 minLength={6}
                 required
               />
-              <button className="focus-ring rounded-md border border-line px-4 py-2.5 text-sm font-medium hover:bg-canvas">
-                Create account
-              </button>
+              <AuthSubmit label="Create account" pendingLabel="Creating account…" className="rr-secondary" />
             </form>
           </details>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }

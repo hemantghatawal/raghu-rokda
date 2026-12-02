@@ -3,9 +3,9 @@ import { LoadingShell, SkeletonBar } from "@/components/skeletons";
 export default function QuotesLoading() {
   return (
     <LoadingShell>
-      <div className="mx-auto grid max-w-7xl gap-5 px-5 py-6">
+      <div className="mx-auto grid max-w-7xl gap-5 px-4 py-7 sm:px-6 sm:py-10">
         <div className="space-y-2.5">
-          <SkeletonBar className="h-7 w-44" />
+          <SkeletonBar className="h-10 w-52" />
           <SkeletonBar className="h-4 w-full max-w-md" />
         </div>
 
@@ -19,7 +19,7 @@ export default function QuotesLoading() {
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={index}
-              className="flex flex-col gap-4 rounded-lg border border-line-faint bg-white p-5"
+              className="flex flex-col gap-4 rr-surface p-5"
             >
               <SkeletonBar className="size-5" />
               <div className="flex-1 space-y-2">

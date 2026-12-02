@@ -13,8 +13,10 @@ export async function GET(request: Request) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {
-      const message = encodeURIComponent(GENERIC_AUTH_ERROR);
-      return NextResponse.redirect(new URL(`/login?message=${message}`, requestUrl.origin));
+      const retry = new URL("/login", requestUrl.origin);
+      retry.searchParams.set("message", GENERIC_AUTH_ERROR);
+      retry.searchParams.set("next", redirectPath);
+      return NextResponse.redirect(retry);
     }
   }
 

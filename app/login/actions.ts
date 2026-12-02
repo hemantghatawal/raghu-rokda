@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { safeRedirectPath } from "@/lib/redirects";
 import { createClient } from "@/lib/supabase/server";
 
 type RedirectTarget = Parameters<typeof redirect>[0];
@@ -16,8 +17,19 @@ const GENERIC_AUTH_ERROR = "Invalid email or password.";
 const GENERIC_SIGNUP_ERROR = "Could not create account. Please try again.";
 const GENERIC_OAUTH_ERROR = "Google sign-in failed. Please try again.";
 
-function loginRedirect(message: string): never {
-  redirect(`/login?message=${encodeURIComponent(message)}`);
+function loginRedirect(message: string, next: string): never {
+  redirect(`/login?${new URLSearchParams({ message, next })}`);
+}
+
+function returnPath(formData: FormData) {
+  const next = formData.get("next");
+  return safeRedirectPath(typeof next === "string" ? next : null);
+}
+
+function callbackUrl(origin: string, next: string) {
+  const callback = new URL("/auth/callback", origin);
+  if (next !== "/") callback.searchParams.set("next", next);
+  return callback.toString();
 }
 
 function parseCredentials(formData: FormData) {
@@ -26,7 +38,7 @@ function parseCredentials(formData: FormData) {
     password: formData.get("password")
   });
   if (!parsed.success) {
-    loginRedirect(parsed.error.issues[0]?.message ?? "Invalid email or password.");
+    loginRedirect(parsed.error.issues[0]?.message ?? "Invalid email or password.", returnPath(formData));
   }
   return parsed.data;
 }
@@ -49,8 +61,8 @@ export async function signInWithPassword(formData: FormData) {
   const { email, password } = parseCredentials(formData);
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) loginRedirect(GENERIC_AUTH_ERROR);
-  redirect("/");
+  if (error) loginRedirect(GENERIC_AUTH_ERROR, returnPath(formData));
+  redirect(returnPath(formData) as RedirectTarget);
 }
 
 export async function signUpWithPassword(formData: FormData) {
@@ -61,21 +73,21 @@ export async function signUpWithPassword(formData: FormData) {
   const { error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${origin}/auth/callback` }
+    options: { emailRedirectTo: callbackUrl(origin, returnPath(formData)) }
   });
 
-  if (error) loginRedirect(GENERIC_SIGNUP_ERROR);
-  redirect("/login?message=Check your email to confirm your account.");
+  if (error) loginRedirect(GENERIC_SIGNUP_ERROR, returnPath(formData));
+  loginRedirect("Check your email to confirm your account.", returnPath(formData));
 }
 
-export async function signInWithGoogle() {
+export async function signInWithGoogle(formData: FormData) {
   const origin = await getSiteOrigin();
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: `${origin}/auth/callback` }
+    options: { redirectTo: callbackUrl(origin, returnPath(formData)) }
   });
 
-  if (error || !data.url) loginRedirect(GENERIC_OAUTH_ERROR);
+  if (error || !data.url) loginRedirect(GENERIC_OAUTH_ERROR, returnPath(formData));
   redirect(data.url as RedirectTarget);
 }
