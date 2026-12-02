@@ -84,7 +84,7 @@ export async function fetchDashboardData(userId: string): Promise<DashboardLoadR
   return {
     ok: true,
     data: {
-      expenses: (expenseResult.data ?? []).map(item => ({ ...item, amount: Number(item.amount) })),
+      expenses: (expenseResult.data ?? []).map(item => ({ ...item, amount: Number(item.amount), category: categoryNameById.get(item.category_id ?? "") ?? item.category })),
       profile: normalizeProfile(profileResult.data),
       categories,
       budgetItems,

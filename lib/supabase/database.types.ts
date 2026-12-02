@@ -4,10 +4,16 @@ export type Database = {
   public: {
     Tables: {
       expenses: {
-        Row: { id: string; user_id: string; date: string; name: string; amount: number; category: string; payment_mode: string; details: string | null; created_at: string };
-        Insert: { id?: string; user_id: string; date: string; name: string; amount: number; category: string; payment_mode: string; details?: string | null; created_at?: string };
-        Update: { date?: string; name?: string; amount?: number; category?: string; payment_mode?: string; details?: string | null };
-        Relationships: [];
+        Row: { id: string; user_id: string; date: string; name: string; amount: number; category: string; category_id: string | null; payment_mode: string; details: string | null; created_at: string };
+        Insert: { id?: string; user_id: string; date: string; name: string; amount: number; category: string; category_id?: string | null; payment_mode: string; details?: string | null; created_at?: string };
+        Update: { date?: string; name?: string; amount?: number; category?: string; category_id?: string | null; payment_mode?: string; details?: string | null };
+        Relationships: [{
+          foreignKeyName: "expenses_category_user_fkey";
+          columns: ["category_id", "user_id"];
+          isOneToOne: false;
+          referencedRelation: "categories";
+          referencedColumns: ["id", "user_id"];
+        }];
       };
       profiles: {
         Row: {

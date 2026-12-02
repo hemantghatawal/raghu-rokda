@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  getUser: vi.fn(), insert: vi.fn(), update: vi.fn(), eq: vi.fn(), select: vi.fn(), single: vi.fn(), from: vi.fn(), revalidatePath: vi.fn()
+  getUser: vi.fn(), rpc: vi.fn(), insert: vi.fn(), update: vi.fn(), eq: vi.fn(), select: vi.fn(), single: vi.fn(), from: vi.fn(), revalidatePath: vi.fn()
 }));
-vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth: { getUser: mocks.getUser }, from: mocks.from }) }));
+vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ auth: { getUser: mocks.getUser }, from: mocks.from, rpc: mocks.rpc }) }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 import { createExpenses, updateExpenseFields } from "./expenses";
 
@@ -17,14 +17,16 @@ beforeEach(() => {
   mocks.eq.mockReturnValue({ eq: mocks.eq, select: mocks.select });
   mocks.select.mockReturnValue({ single: mocks.single });
   mocks.single.mockResolvedValue({ error: null });
+  mocks.rpc.mockResolvedValue({ data: "food-id", error: null });
   mocks.insert.mockResolvedValue({ error: null });
 });
 
 describe("expense batch persistence", () => {
   it("writes all reviewed rows together and uses the authenticated owner", async () => {
     expect(await createExpenses([{ ...expense, user_id: "someone-else" }, { ...expense, name: "Dinner" }])).toEqual({ inserted: 2 });
+    expect(mocks.rpc).toHaveBeenCalledExactlyOnceWith("ensure_category", { p_name: "Food" });
     expect(mocks.insert).toHaveBeenCalledTimes(1);
-    expect(mocks.insert).toHaveBeenCalledWith([{ ...expense, user_id: "owner" }, { ...expense, name: "Dinner", user_id: "owner" }]);
+    expect(mocks.insert).toHaveBeenCalledWith([{ ...expense, category_id: "food-id", user_id: "owner" }, { ...expense, name: "Dinner", category_id: "food-id", user_id: "owner" }]);
     expect(mocks.revalidatePath).toHaveBeenCalledWith("/");
   });
   it("rejects the entire batch if any row is invalid", async () => {
