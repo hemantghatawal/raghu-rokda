@@ -100,15 +100,22 @@ export function PlannerSection<T extends SectionItem>({
   }
 
   return (
-    <section className="rounded-md border border-line-faint bg-white shadow-sm">
-      <div className="flex flex-col gap-2 border-b border-line-faint p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-        <h3 className="text-lg font-semibold sm:text-xl">{title}</h3>
+    <section className="rr-surface overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-faint p-4">
+        <h2 className="rr-display text-2xl font-semibold">{title}</h2>
         {headerRight ?? (
           <p className="text-sm text-ink-400">
             {items.length} item{items.length === 1 ? "" : "s"}
           </p>
         )}
       </div>
+
+      {!items.length && !isAdding && (
+        <p className="px-4 py-4 text-sm text-ink-500">
+          {kind === "budget" ? "Add a regular cost to start your monthly budget." : kind === "debt" ? "Add a debt to track your balance and repayments." : "Add something you’re saving for."}
+        </p>
+      )}
+      <p className="px-4 py-2 text-xs text-ink-500 lg:hidden">Swipe the table to see more columns.</p>
 
       {isAdding ? <form id={formId} onSubmit={handleCreateSubmit} /> : null}
 
@@ -120,8 +127,8 @@ export function PlannerSection<T extends SectionItem>({
         onDragEnd={handleDragEnd}
       >
         <SortableContext items={items.map((item) => item.id)} strategy={verticalListSortingStrategy}>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[920px] table-fixed border-collapse text-sm">
+          <div className="rr-table-scroll" tabIndex={0} role="region" aria-label={`${title} table`}>
+            <table className="w-full min-w-[820px] table-fixed border-separate border-spacing-0 rr-planner-table text-sm">
               <colgroup>
                 <col style={{ width: 36 }} />
                 {headers.map((header) => (
@@ -168,8 +175,8 @@ export function PlannerSection<T extends SectionItem>({
                     />
                     {renderDetail && expandedId === item.id ? (
                       <tr className="border-b border-line-soft bg-canvas">
-                        <td colSpan={headers.length + 2} className="px-4 py-4">
-                          {renderDetail(item, sectionContext)}
+                        <td colSpan={headers.length + 2} className="p-0">
+                          <div className="rr-table-detail p-3 sm:p-4">{renderDetail(item, sectionContext)}</div>
                         </td>
                       </tr>
                     ) : null}
@@ -259,7 +266,7 @@ function SortableRow({
     <tr
       ref={setNodeRef}
       style={style}
-      className={`group h-11 border-b border-line-soft bg-white last:border-b-0 hover:bg-row-hover ${
+      className={`rr-planner-row group h-11 [&>td]:border-b [&>td]:border-line-soft bg-white last:border-b-0 hover:bg-row-hover ${
         isDragging ? "shadow-lg" : ""
       }`}
     >
@@ -267,7 +274,7 @@ function SortableRow({
         {dragEnabled ? (
           <button
             type="button"
-            className="focus-ring cursor-grab rounded p-1 text-ink-300 opacity-0 transition-opacity hover:bg-canvas hover:text-ink-700 focus-visible:opacity-100 active:cursor-grabbing group-hover:opacity-100"
+            className="focus-ring cursor-grab rounded p-1 text-ink-300 sm:opacity-0 transition-opacity hover:bg-canvas hover:text-ink-700 focus-visible:opacity-100 active:cursor-grabbing group-hover:opacity-100"
             aria-label="Drag to reorder"
             {...attributes}
             {...listeners}
@@ -292,7 +299,7 @@ function SortableRow({
             <button
               type="button"
               onClick={onToggleExpand}
-              aria-label={expanded ? "Hide payoff details" : "Show payoff details"}
+              aria-label={expanded ? "Hide loan details" : "Show loan details"}
               aria-expanded={expanded}
               className="focus-ring rounded p-1 text-ink-300 hover:bg-canvas hover:text-ink-700"
             >
@@ -304,7 +311,7 @@ function SortableRow({
           <button
             type="button"
             onClick={() => startTransition(() => deleteItem(kind, id))}
-            className="focus-ring rounded p-1 text-ink-300 opacity-0 transition-opacity hover:bg-danger-50 hover:text-danger-700 focus-visible:opacity-100 group-hover:opacity-100"
+            className="focus-ring rounded p-1 text-ink-300 sm:opacity-0 transition-opacity hover:bg-danger-50 hover:text-danger-700 focus-visible:opacity-100 group-hover:opacity-100"
             aria-label="Delete item"
           >
             <Trash2 className="size-4" />

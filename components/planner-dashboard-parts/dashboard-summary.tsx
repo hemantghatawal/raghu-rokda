@@ -65,7 +65,7 @@ export function DashboardSummary({ summary, profile }: { summary: PlannerSummary
 
   return (
     <section aria-label="Planner summary" className="grid gap-3">
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         <SummaryCard
           icon={<PiggyBank className="size-4" />}
           label="Savings rate"
@@ -97,12 +97,12 @@ export function DashboardSummary({ summary, profile }: { summary: PlannerSummary
           detail={wishlistDetail}
         />
       </div>
-      <div className="overflow-hidden rounded-md border border-line-faint bg-white">
-        <dl className="grid divide-y divide-line-faint md:grid-cols-3 md:divide-x md:divide-y-0">
-          <div className="min-w-0 px-4 py-3">
+      <div className="rr-surface overflow-hidden">
+        <dl className="grid grid-cols-3 divide-x divide-line-faint">
+          <div className="min-w-0 px-2.5 py-3 sm:px-4">
             <dt className="text-xs font-medium text-ink-500">Daily earnings</dt>
             <dd className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="text-xl font-semibold tabular-nums text-brand-700">
+              <span className="break-words text-base font-semibold tabular-nums sm:text-xl text-brand-700">
                 {formatDailyCurrency(dailyEarnings)}
                 <span className="ml-1 text-xs font-normal text-ink-400">/ workday</span>
               </span>
@@ -147,15 +147,15 @@ function SummaryCard({
   valueClassName?: string;
 }) {
   return (
-    <div className="min-w-0 rounded-md border border-line-faint bg-white p-4 shadow-sm">
+    <div className="rr-surface p-3 sm:p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-ink-400">{label}</p>
-          <p className={`mt-1 truncate text-lg font-semibold tabular-nums ${valueClassName}`}>
+          <p className="text-xs font-semibold text-ink-500">{label}</p>
+          <p className={`mt-1 break-words text-base font-semibold tabular-nums sm:text-lg ${valueClassName}`}>
             {value}
           </p>
         </div>
-        <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-canvas text-ink-500">
+        <span className="hidden size-8 shrink-0 items-center justify-center rounded-md bg-brand-50 text-brand-700 min-[430px]:inline-flex">
           {icon}
         </span>
       </div>
@@ -170,10 +170,10 @@ function DailyAmount({ label, monthlyAmount, emptyHint }: {
   emptyHint: string;
 }) {
   return (
-    <div className="min-w-0 px-4 py-3">
+    <div className="min-w-0 px-2.5 py-3 sm:px-4">
       <dt className="text-xs font-medium text-ink-500">{label}</dt>
       <dd className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <span className="text-xl font-semibold tabular-nums text-ink-900">
+        <span className="break-words text-base font-semibold tabular-nums sm:text-xl text-ink-900">
           {formatDailyCurrency(dailyPlanningAmount(monthlyAmount))}
           <span className="ml-1 text-xs font-normal text-ink-400">/ day</span>
         </span>

@@ -91,9 +91,20 @@ export function ChatWidget({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+    if (isOpen) closeRef.current?.focus();
+  }, [isOpen]);
+
+  function closeAssistant() {
+    setIsOpen(false);
+    requestAnimationFrame(() => triggerRef.current?.focus());
+  }
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }, [messages, isLoading]);
 
   async function handleAsk(nextMessages: Message[]) {
@@ -227,11 +238,12 @@ export function ChatWidget({
     return (
       <button
         type="button"
+        ref={triggerRef}
         onClick={() => setIsOpen(true)}
         aria-label="Open Raghu Rokda AI Assistant"
-        className="focus-ring fixed bottom-4 right-4 z-40 flex size-12 items-center justify-center rounded-full bg-ink-900 text-white shadow-lg transition-transform hover:-translate-y-0.5 sm:bottom-5 sm:right-5"
+        className="focus-ring fixed bottom-4 right-4 z-40 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-900 px-4 text-sm font-semibold text-white shadow-lg transition-transform hover:-translate-y-0.5 sm:bottom-5 sm:right-5"
       >
-        <MessageCircle className="size-5" />
+        <MessageCircle className="size-5" aria-hidden /> Ask Raghu
       </button>
     );
   }
@@ -239,7 +251,7 @@ export function ChatWidget({
   const suggestions = insertMode ? INSERT_SUGGESTIONS[activeTab] : ASK_SUGGESTIONS[activeTab];
 
   return (
-    <div className="fixed inset-x-3 bottom-3 top-3 z-40 flex w-auto flex-col overflow-hidden rounded-lg border border-line bg-white shadow-2xl sm:inset-auto sm:bottom-5 sm:right-5 sm:top-auto sm:h-[560px] sm:max-h-[calc(100vh-2.5rem)] sm:w-[380px] sm:rounded-xl">
+    <div role="dialog" aria-labelledby="assistant-title" onKeyDown={(event) => { if (event.key === "Escape" && !event.defaultPrevented) closeAssistant(); }} className="fixed inset-x-3 bottom-3 top-3 z-40 flex w-auto flex-col overflow-hidden rounded-lg border border-line bg-white shadow-2xl sm:inset-auto sm:bottom-5 sm:right-5 sm:top-auto sm:h-[560px] sm:max-h-[calc(100dvh-2.5rem)] sm:w-[380px] sm:rounded-xl">
       <datalist id={BUDGET_CATEGORY_LIST_ID}>
         {[...new Set([...budgetCategories, ...DEFAULT_EXPENSE_CATEGORIES])].map((category) => (
           <option key={category} value={category} />
@@ -247,26 +259,13 @@ export function ChatWidget({
       </datalist>
 
       <datalist id="chat-payment-modes">{[...new Set([...DEFAULT_PAYMENT_MODES, ...paymentModes])].map(mode => <option key={mode} value={mode} />)}</datalist>
-      <header className="flex items-start justify-between gap-2 border-b border-line-faint px-4 py-3">
+      <header className="flex items-start justify-between gap-3 bg-brand-900 px-4 py-4 text-white">
         <div>
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-ink-900">
-            {/* <Sparkles className="size-4 text-teal-700" /> */}
-            ₹₹
-            Raghu - Your Rokda Assistant
-          </p>
-          <p className="mt-0.5 text-xs text-ink-400">
-            {insertMode
-              ? `Adding items to your ${TAB_LABEL[activeTab]}`
-              : `Answering from your full planner · ${TAB_LABEL[activeTab]} open`}
-          </p>
+          <h2 className="rr-display text-xl font-semibold" id="assistant-title">Ask Raghu</h2>
+          <p className="mt-1 text-xs text-white/80">{insertMode ? `Adding to ${TAB_LABEL[activeTab]}` : "Answers from your planner"}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => setIsOpen(false)}
-          aria-label="Close assistant"
-          className="focus-ring -mr-1 rounded p-1 text-ink-400 hover:bg-canvas hover:text-ink-900"
-        >
-          <X className="size-4" />
+        <button ref={closeRef} type="button" onClick={closeAssistant} aria-label="Close assistant" className="focus-ring grid size-9 place-items-center rounded-lg text-white hover:bg-white/15">
+          <X className="size-5" aria-hidden />
         </button>
       </header>
 
@@ -334,7 +333,7 @@ export function ChatWidget({
         ) : null}
 
         {error ? (
-          <p className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-xs text-danger-700">
+          <p role="alert" className="rounded-lg border border-danger-200 bg-danger-50 px-3 py-2 text-xs text-danger-700">
             {error}
           </p>
         ) : null}
@@ -347,33 +346,21 @@ export function ChatWidget({
         }}
         className="border-t border-line-faint p-3"
       >
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-xs font-medium text-ink-500">
-            {insertMode ? "Insert mode — add items" : "Ask mode — full planner"}
-          </span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={insertMode}
-            aria-label="Toggle insert mode"
-            onClick={() => setInsertMode((value) => !value)}
-            className={`focus-ring relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-              insertMode ? "bg-teal-700" : "bg-line"
-            }`}
-          >
-            <span
-              className={`inline-block size-5 rounded-full bg-white shadow-sm transition-transform ${
-                insertMode ? "translate-x-[22px]" : "translate-x-0.5"
-              }`}
-            />
-          </button>
+        <div role="group" aria-label="Assistant mode" className="mb-3 grid grid-cols-2 gap-1 rounded-lg bg-canvas p-1">
+          {[false, true].map((mode) => (
+            <button key={String(mode)} type="button" aria-pressed={insertMode === mode} disabled={isLoading} onClick={() => setInsertMode(mode)}
+              className={`focus-ring rounded-md px-2 py-1.5 text-sm font-semibold ${insertMode === mode ? "bg-white text-brand-700 shadow-sm" : "text-ink-500 hover:text-ink-900"}`}>
+              {mode ? "Add items" : "Ask a question"}
+            </button>
+          ))}
         </div>
         <div className="flex items-center gap-2">
           <textarea
+            aria-label={insertMode ? "Items to add" : "Question for Raghu"}
             value={input}
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
                 send(input);
               }

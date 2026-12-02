@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useOptimistic, useState, useTransition } from "react";
-import { Settings2 } from "lucide-react";
+import { ArrowDown, Gift, List, ReceiptIndianRupee, Settings2, Wallet } from "lucide-react";
 import { reorderItems } from "@/app/actions/planner";
 import { PersonalNote } from "@/components/personal-note";
 import { ExpenseTracker } from "@/components/expense-tracker";
@@ -36,10 +36,10 @@ type DashboardProps = {
 };
 
 const TABS = [
-  { kind: "expense" as const, label: "Expenses" },
-  { kind: "budget" as const, label: "Monthly Budget" },
-  { kind: "debt" as const, label: "Debt Management" },
-  { kind: "wishlist" as const, label: "Wishlist" }
+  { kind: "expense" as const, label: "Expenses", icon: List },
+  { kind: "budget" as const, label: "Monthly budget", icon: Wallet },
+  { kind: "debt" as const, label: "Debt management", icon: ReceiptIndianRupee },
+  { kind: "wishlist" as const, label: "Wishlist", icon: Gift }
 ];
 
 function reorderReducer<T>(_prev: T[], next: T[]): T[] {
@@ -177,55 +177,62 @@ export function PlannerDashboard({
   const totalDebt = summary.totalDebt;
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-4 px-3 py-4 sm:px-5 sm:py-6">
+    <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-5 px-4 pb-24 pt-6 sm:px-6 sm:pt-9">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <h1 className="rr-display text-4xl font-semibold sm:text-5xl">Your planner</h1>
+        <a href="#planner-sections" className="focus-ring inline-flex items-center gap-1.5 rounded px-1 py-1 text-sm font-semibold text-brand-700">
+          Jump to activity <ArrowDown className="size-3.5" aria-hidden />
+        </a>
+      </div>
       <DashboardSummary summary={summary} profile={profile} />
       <PersonalNote initialNote={profile.dashboard_note} />
 
-      <div className="grid gap-4">
+      <div id="planner-sections" className="grid min-w-0 scroll-mt-20 gap-4">
         <div
           role="tablist"
           aria-label="Planner sections"
-          className="-mx-3 flex gap-1 overflow-x-auto border-b border-line-faint px-3 sm:mx-0 sm:px-0"
+          className="grid grid-cols-2 gap-1 rounded-xl border border-line-faint bg-white p-1 sm:grid-cols-4"
+          onKeyDown={(event) => {
+            const current = TABS.findIndex(({ kind }) => kind === activeTab);
+            const offsets = { ArrowRight: 1, ArrowLeft: -1 };
+            const offset = offsets[event.key as keyof typeof offsets];
+            const index = event.key === "Home" ? 0 : event.key === "End" ? TABS.length - 1
+              : offset ? (current + offset + TABS.length) % TABS.length : null;
+            if (index === null) return;
+            event.preventDefault();
+            const kind = TABS[index].kind;
+            setActiveTab(kind);
+            document.getElementById(`tab-${kind}`)?.focus();
+          }}
         >
-          {TABS.map(({ kind, label }) => {
+          {TABS.map(({ kind, label, icon: Icon }) => {
             const isActive = activeTab === kind;
             return (
               <button
                 key={kind}
                 role="tab"
                 type="button"
+                tabIndex={isActive ? 0 : -1}
                 aria-selected={isActive}
                 aria-controls={`panel-${kind}`}
                 id={`tab-${kind}`}
                 onClick={() => setActiveTab(kind)}
-                className={`focus-ring relative whitespace-nowrap px-3 py-2 text-sm transition-colors ${
-                  isActive
-                    ? "text-ink-900"
-                    : "text-ink-400 hover:text-ink-700"
+                className={`focus-ring flex min-h-11 min-w-0 items-center gap-1.5 rounded-lg px-2 text-left text-sm font-semibold sm:gap-2 sm:px-3 ${
+                  isActive ? "bg-brand-900 text-white" : "text-ink-500 hover:bg-brand-50 hover:text-ink-900"
                 }`}
               >
-                <span className="inline-flex items-center gap-2">
-                  {label}
-                  <span
-                    className={`rounded px-1.5 py-0.5 text-xs tabular-nums ${
-                      isActive ? "bg-canvas text-ink-700" : "text-ink-300"
-                    }`}
-                  >
-                    {tabCounts[kind]}
-                  </span>
-                </span>
-                {isActive ? (
-                  <span
-                    aria-hidden
-                    className="absolute inset-x-0 -bottom-px h-0.5 bg-ink-900"
-                  />
-                ) : null}
+                <Icon className="size-4 shrink-0" aria-hidden />
+                <span className="min-w-0 leading-tight">{label}</span>
+                <span className={`ml-auto shrink-0 tabular-nums text-xs ${isActive ? "text-white/80" : "text-ink-400"}`}>{tabCounts[kind]}</span>
               </button>
             );
           })}
         </div>
 
-        <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
+        {TABS.filter(({ kind }) => kind !== activeTab).map(({ kind }) => (
+          <div key={kind} role="tabpanel" id={`panel-${kind}`} aria-labelledby={`tab-${kind}`} hidden />
+        ))}
+        <div tabIndex={0} className="focus-ring min-w-0 rounded-xl" role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
           {activeTab === "expense" ? (
             <ExpenseTracker expenses={expenses} salaryDay={profile.salary_day} budgetTotal={forecast.budgetTotal} categories={budgetCategories} />
           ) : activeTab === "budget" ? (

@@ -60,9 +60,9 @@ export function ExpenseTracker({ expenses, salaryDay, budgetTotal, categories }:
     finally { setBusy(false); }
   }
 
-  return <section aria-label="Expenses database" className="min-w-0 rounded-md bg-white px-3 pb-5 pt-5 sm:px-6">
+  return <section aria-label="Expenses database" className="rr-surface px-3 pb-5 pt-5 sm:px-6">
     <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
-      <div><div className="mb-2 flex items-center gap-2 text-xs text-ink-400"><Table2 className="size-3.5" /> Personal finance / Expenses</div><h2 className="text-2xl font-semibold tracking-tight">Expenses</h2><p className="mt-1 text-sm text-ink-500">Every little spend, in one place.</p></div>
+      <h2 className="rr-display text-2xl font-semibold">Expenses</h2>
       <div className="flex items-center gap-1 pt-1">
         <button type="button" aria-label="Previous budget cycle" onClick={() => setOffset(value => value - 1)} className={toolClass}><ChevronLeft className="size-4" /></button>
         <div className="text-center"><p className="text-xs font-medium">{cycle.start} — {cycle.end}</p><p className="mt-1 text-[11px] text-ink-400">Salary cycle · day {salaryDay}</p></div>
@@ -80,7 +80,7 @@ export function ExpenseTracker({ expenses, salaryDay, budgetTotal, categories }:
       <div className="flex flex-wrap items-center gap-1 pb-1">
         <label className="flex items-center gap-1 rounded px-2 text-ink-400"><Search className="size-3.5" /><input aria-label="Search expenses" placeholder="Search…" value={search} onChange={e => setSearch(e.target.value)} className="focus-ring w-28 rounded bg-transparent py-1.5 text-xs text-ink-700 sm:w-36" /></label>
         <label className={toolClass}><ArrowDownUp className="size-3.5" /><select aria-label="Sort expenses" value={sort} onChange={e => setSort(e.target.value)} className="max-w-32 bg-transparent"><option value="date-desc">Newest first</option><option value="date-asc">Oldest first</option><option value="amount-desc">Highest amount</option><option value="amount-asc">Lowest amount</option><option value="name">Name A–Z</option></select></label>
-        <button type="button" onClick={newRow} disabled={busy} className="focus-ring ml-1 inline-flex items-center gap-1 rounded bg-ink-900 px-3 py-1.5 text-xs font-medium text-white"><Plus className="size-3.5" /> New</button>
+        <button type="button" onClick={newRow} disabled={busy} className="focus-ring rr-primary ml-1 !px-3"><Plus className="size-3.5" /> New expense</button>
       </div>
     </div>
     <div className="flex flex-wrap items-center gap-2 py-2">
@@ -93,10 +93,11 @@ export function ExpenseTracker({ expenses, salaryDay, budgetTotal, categories }:
     <form id="new-expense" onSubmit={event => { event.preventDefault(); void save(new FormData(event.currentTarget)); }} />
     <datalist id="expense-category-options">{categoryOptions.map(value => <option key={value} value={value} />)}</datalist>
     <datalist id="expense-payment-options">{paymentOptions.map(value => <option key={value} value={value} />)}</datalist>
-    <div className="overflow-x-auto pb-1"><table className="w-full table-fixed border-collapse text-left text-sm">
-      <colgroup><col className="w-52" /><col className="w-40" /><col className="w-32" /><col className="w-40" /><col className="w-36" /><col className="w-52" /><col className="w-12" /></colgroup>
+    <p className="mb-2 text-xs text-ink-500 lg:hidden">Swipe the table to see more columns.</p>
+    <div className="rr-table-scroll pb-1" role="region" aria-label="Expenses table" tabIndex={0}><table className="rr-expense-table w-full min-w-[830px] table-fixed border-separate border-spacing-0 text-left text-sm">
+      <colgroup><col className="w-36 sm:w-52" /><col className="w-32" /><col className="w-28" /><col className="w-40" /><col className="w-36" /><col className="w-52" /><col className="w-12" /></colgroup>
       <thead className="border-y border-line-faint text-xs text-ink-400"><tr>{columns.map(({ name, icon: Icon }) => <th key={name} className="border-r border-line-faint px-3 py-2 font-normal"><span className="flex items-center gap-2"><Icon className="size-3.5" />{name}</span></th>)}<th className="px-2"><span className="sr-only">Actions</span></th></tr></thead>
-      <tbody>{visible.map(item => <tr key={item.id} className="group border-b border-line-faint align-top hover:bg-row-hover [&>td]:border-r [&>td]:border-line-faint [&>td]:p-0 [&>td:last-child]:border-r-0">
+      <tbody>{visible.map(item => <tr key={item.id} className="group [&>td]:border-b align-top hover:bg-row-hover [&>td]:border-r [&>td]:border-line-faint [&>td]:p-0 [&>td:last-child]:border-r-0">
         <td><PropertyCell value={item.name} label={`name for ${item.name}`} onSave={value => saveCell(item, "name", value)}><span className="truncate font-medium">{item.name}</span></PropertyCell></td>
         <td><PropertyCell value={item.date} type="date" label={`date for ${item.name}`} onSave={value => saveCell(item, "date", value)} /></td>
         <td><PropertyCell value={String(item.amount)} type="number" label={`amount for ${item.name}`} onSave={value => saveCell(item, "amount", value)}><span className="ml-auto tabular-nums">{formatExpenseAmount(item.amount)}</span></PropertyCell></td>
@@ -105,7 +106,7 @@ export function ExpenseTracker({ expenses, salaryDay, budgetTotal, categories }:
         <td><PropertyCell value={item.details ?? ""} type="notes" label={`notes for ${item.name}`} onSave={value => saveCell(item, "details", value)}><span className="line-clamp-2 break-words text-ink-500">{item.details || <span className="text-ink-300">Empty</span>}</span></PropertyCell></td>
         <td><button type="button" disabled={busy} onClick={() => remove(item)} aria-label={`Delete ${item.name}`} className="focus-ring m-1.5 rounded p-1.5 text-ink-300 hover:bg-danger-50 hover:text-danger-700 focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"><Trash2 className="size-3.5" /></button></td>
       </tr>)}
-      {adding && <tr className="border-b border-line-faint bg-brand-50/40 align-top [&>td]:border-r [&>td]:border-line-faint [&>td]:p-0">
+      {adding && <tr className="[&>td]:border-b bg-brand-50/40 align-top [&>td]:border-r [&>td]:border-line-faint [&>td]:p-0">
         <td><input ref={nameRef} form="new-expense" name="name" aria-label="New expense name" required maxLength={120} placeholder="Untitled expense" className={fieldClass} disabled={busy} autoFocus /></td>
         <td><input form="new-expense" name="date" aria-label="New expense date" type="date" required defaultValue={offset === 0 ? todayInIndia() : cycle.start} className={fieldClass} disabled={busy} /></td>
         <td><input form="new-expense" name="amount" aria-label="New expense amount" type="number" min="0.01" step="0.01" max="9999999999.99" required placeholder="0.00" className={`${fieldClass} text-right`} disabled={busy} /></td>
@@ -117,7 +118,7 @@ export function ExpenseTracker({ expenses, salaryDay, budgetTotal, categories }:
       </tbody>
     </table></div>
     {adding ? <div className="flex items-center gap-3 border-b border-line-faint py-2"><button form="new-expense" type="submit" disabled={busy} className="focus-ring rounded bg-ink-900 px-3 py-1.5 text-xs text-white">{busy ? "Saving…" : "Add expense"}</button><span className="text-xs text-ink-400">Tab between properties · Enter to add</span></div> : <button type="button" onClick={newRow} disabled={busy} className="focus-ring flex w-full items-center gap-2 border-b border-line-faint px-3 py-2 text-sm text-ink-400 hover:bg-row-hover"><Plus className="size-4" /> New expense</button>}
-    {!visible.length && !adding && <p className="py-6 text-center text-sm text-ink-400">{filtered ? "No expenses match these filters." : "Your expense database is empty for this cycle. Create your first row above."}</p>}
+    {!visible.length && !adding && <p className="py-6 text-center text-sm text-ink-400">{filtered ? "No expenses match these filters." : "No expenses this cycle. Add an expense to get started."}</p>}
     <div className="flex flex-wrap items-center justify-between gap-2 py-3 text-[11px] text-ink-400"><span>{visible.length} of {periodExpenses.length} expenses · Click to edit · Enter to save · Esc to cancel</span><span className="uppercase tracking-wide">Sum <span className="ml-2 text-xs font-medium tabular-nums text-ink-700">{formatExpenseAmount(visibleTotal)}</span></span></div>
     <p className="text-[11px] text-ink-400">Cycle totals include all expenses; the table sum follows your filters. Budget comparisons use your current monthly plan.</p>
   </section>;

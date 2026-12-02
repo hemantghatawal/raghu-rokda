@@ -22,7 +22,7 @@ export function PersonalNote({ initialNote }: { initialNote: string }) {
     finally { submitting.current = false; setBusy(false); }
   }
 
-  return <section aria-labelledby="personal-note-title" className="rounded-md border border-line-faint bg-white px-4 py-3">
+  return <section aria-labelledby="personal-note-title" className="rr-surface px-4 py-3">
     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
       <h2 id="personal-note-title" className="flex items-center gap-2 text-sm font-medium text-ink-700"><NotebookPen className="size-4 text-ink-400" aria-hidden /> Your space</h2>
       <span className="text-[11px] text-ink-400">A plan, a note, or words to live by</span>
@@ -38,9 +38,9 @@ export function PersonalNote({ initialNote }: { initialNote: string }) {
         }}
         disabled={busy}
         maxLength={5000}
-        rows={3}
+        rows={2}
         placeholder={'What are you working toward?\nWrite your plan, a reminder, or a quote that keeps you going…'}
-        className="focus-ring block min-h-24 w-full resize-y rounded border border-transparent bg-transparent px-1 py-2 text-sm leading-6 text-ink-700 placeholder:text-ink-300 focus:border-line focus:bg-canvas/40"
+        className="focus-ring block min-h-16 w-full resize-y rounded border border-transparent bg-transparent px-1 py-2 text-sm leading-6 text-ink-700 placeholder:text-ink-300 focus:border-line focus:bg-canvas/40"
       />
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <span id="personal-note-hint" className="text-[11px] text-ink-400">Private to you · {draft.length.toLocaleString("en-IN")} / 5,000</span>

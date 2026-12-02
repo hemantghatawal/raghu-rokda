@@ -58,9 +58,9 @@ function ExtraPaymentCalculator({
 
       <div className="grid gap-3 sm:grid-cols-2">
         {/* Left: current EMI on top, extra-payment scenario below */}
-        <div className="flex justify-between gap-4 rounded-md border border-line-faint bg-white p-3">
+        <div className="rr-surface grid grid-cols-2 gap-3 p-3">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-ink-400">
+            <p className="text-xs font-semibold text-ink-500">
               At your current EMI
             </p>
             <p className="mt-1 text-sm font-semibold text-ink-900">
@@ -72,18 +72,19 @@ function ExtraPaymentCalculator({
           </div>
 
           <div>
-            <label className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-ink-400">
+            <label className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-ink-500">
               Extra / month
               <input
                 type="number"
                 min="0"
-                step="500"
+                step="0.01"
                 value={Number.isFinite(extra) ? extra : ""}
                 onChange={(event) => {
                   const raw = event.target.value.trim();
                   setExtra(raw === "" ? 0 : Math.max(0, Number(raw)));
                 }}
-                className="focus-ring w-24 rounded border-[0.01px] border-line m-0 p-0 text-[13px] tabular-nums text-ink-900"              />
+                className="focus-ring min-h-9 w-full max-w-28 rounded-md border border-line px-2 py-1 text-sm tabular-nums text-ink-900"
+              />
             </label>
             <p className="mt-1 text-sm font-semibold text-ink-900">
               Cleared in {formatDuration(withExtra.months)}
@@ -111,7 +112,7 @@ function ExtraPaymentCalculator({
             </div>
           ) : (
             <p className="text-xs text-ink-400">
-              Enter an extra monthly amount to see the time and interest you&apos;d save.
+              Enter an extra monthly payment to estimate your savings.
             </p>
           )}
         </div>

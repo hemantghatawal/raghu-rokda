@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { ArrowDown, ArrowUp, Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import {
@@ -29,13 +29,14 @@ export function CategoryManager({
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
   useEffect(() => {
-    function handleKey(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-    document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
-  }, [onClose]);
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
 
   function beginEdit(category: DashboardCategory) {
     setEditingId(category.id);
@@ -50,12 +51,11 @@ export function CategoryManager({
 
   function run(action: () => Promise<void>, onSuccess = resetDraft) {
     setError(null);
-    startTransition(() => {
-      void action()
-        .then(onSuccess)
-        .catch((actionError) => {
-          setError(actionError instanceof Error ? actionError.message : "Could not update categories.");
-        });
+    startTransition(async () => {
+      try { await action(); onSuccess(); }
+      catch (actionError) {
+        setError(actionError instanceof Error ? actionError.message : "Could not update categories.");
+      }
     });
   }
 
@@ -75,22 +75,17 @@ export function CategoryManager({
   if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/25 p-4"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="category-manager-title"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      className="m-auto w-[calc(100%_-_2rem)] max-w-lg overflow-visible bg-transparent p-0 backdrop:bg-ink-900/35"
     >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="category-manager-title"
-        className="flex max-h-[min(720px,90vh)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-line bg-white shadow-xl"
-      >
+      <section className="rr-surface flex max-h-[min(720px,calc(100dvh-2rem))] flex-col overflow-hidden shadow-xl">
         <header className="flex items-center justify-between border-b border-line-faint px-4 py-3">
           <div>
-            <h2 id="category-manager-title" className="font-semibold text-ink-900">Manage categories</h2>
-            <p className="text-xs text-ink-400">Create, rename, style, reorder, or remove categories.</p>
+            <h2 id="category-manager-title" className="rr-display text-xl font-semibold text-ink-900">Manage categories</h2>
           </div>
           <button type="button" onClick={onClose} className="focus-ring rounded p-1.5 hover:bg-canvas" aria-label="Close category manager">
             <X className="size-4" />
@@ -187,7 +182,7 @@ export function CategoryManager({
           </div>
         </div>
       </section>
-    </div>,
+    </dialog>,
     document.body
   );
 }
