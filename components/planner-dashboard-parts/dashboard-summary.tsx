@@ -6,6 +6,8 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import {
+  dailyPlanningAmount,
+  formatDailyCurrency,
   formatCurrency,
   formatMonthYear,
   type BudgetCategorySummary,
@@ -57,37 +59,57 @@ export function DashboardSummary({ summary }: { summary: PlannerSummary }) {
           : "Waiting on debt payoff first";
 
   return (
-    <section aria-label="Planner summary" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <SummaryCard
-        icon={<PiggyBank className="size-4" />}
-        label="Savings rate"
-        value={formatPercent(summary.savingsRatePercent)}
-        detail={savingsLabel}
-        valueClassName={savingsTone(summary.monthlySavings)}
-      />
-      <SummaryCard
-        icon={<Tags className="size-4" />}
-        label="Top spend"
-        value={summary.topBudgetCategories[0]?.category ?? "No category"}
-        detail={categoryDetail(summary.topBudgetCategories)}
-      />
-      <SummaryCard
-        icon={<Gauge className="size-4" />}
-        label="Debt pressure"
-        value={formatCurrency(summary.totalDebt)}
-        detail={debtDetail}
-        valueClassName={summary.totalDebt > 0 ? "text-danger-700" : "text-ink-700"}
-      />
-      <SummaryCard
-        icon={<CalendarCheck className="size-4" />}
-        label="Wishlist"
-        value={
-          summary.activeWishlistCount > 0
-            ? formatCurrency(summary.activeWishlistTotal)
-            : "No active wishes"
-        }
-        detail={wishlistDetail}
-      />
+    <section aria-label="Planner summary" className="grid gap-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <SummaryCard
+          icon={<PiggyBank className="size-4" />}
+          label="Savings rate"
+          value={formatPercent(summary.savingsRatePercent)}
+          detail={savingsLabel}
+          valueClassName={savingsTone(summary.monthlySavings)}
+        />
+        <SummaryCard
+          icon={<Tags className="size-4" />}
+          label="Top spend"
+          value={summary.topBudgetCategories[0]?.category ?? "No category"}
+          detail={categoryDetail(summary.topBudgetCategories)}
+        />
+        <SummaryCard
+          icon={<Gauge className="size-4" />}
+          label="Debt pressure"
+          value={formatCurrency(summary.totalDebt)}
+          detail={debtDetail}
+          valueClassName={summary.totalDebt > 0 ? "text-danger-700" : "text-ink-700"}
+        />
+        <SummaryCard
+          icon={<CalendarCheck className="size-4" />}
+          label="Wishlist"
+          value={
+            summary.activeWishlistCount > 0
+              ? formatCurrency(summary.activeWishlistTotal)
+              : "No active wishes"
+          }
+          detail={wishlistDetail}
+        />
+      </div>
+      <div className="overflow-hidden rounded-md border border-line-faint bg-white">
+        <dl className="grid divide-y divide-line-faint sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <DailyAmount
+            label="Daily EMI"
+            monthlyAmount={summary.monthlyEmiTotal}
+            emptyHint="Set monthly EMIs in Debt Management to see your daily average."
+          />
+          <DailyAmount
+            label="Daily budget"
+            monthlyAmount={summary.budgetTotal}
+            emptyHint="Add items to Monthly Budget to see your daily average."
+          />
+        </dl>
+        <p className="border-t border-line-faint bg-canvas px-4 py-2 text-[11px] leading-5 text-ink-500">
+          Planning averages · Monthly totals ÷ 30 days, not daily payment schedules.
+          EMIs already in your budget are included in both figures.
+        </p>
+      </div>
     </section>
   );
 }
@@ -119,6 +141,28 @@ function SummaryCard({
         </span>
       </div>
       <p className="mt-2 text-sm leading-5 text-ink-500">{detail}</p>
+    </div>
+  );
+}
+
+function DailyAmount({ label, monthlyAmount, emptyHint }: {
+  label: string;
+  monthlyAmount: number;
+  emptyHint: string;
+}) {
+  return (
+    <div className="min-w-0 px-4 py-3">
+      <dt className="text-xs font-medium text-ink-500">{label}</dt>
+      <dd className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="text-xl font-semibold tabular-nums text-ink-900">
+          {formatDailyCurrency(dailyPlanningAmount(monthlyAmount))}
+          <span className="ml-1 text-xs font-normal text-ink-400">/ day</span>
+        </span>
+        <span className="text-xs tabular-nums text-ink-500">
+          {formatCurrency(monthlyAmount)} / month
+        </span>
+      </dd>
+      {monthlyAmount === 0 && <p className="mt-1 text-xs leading-5 text-ink-400">{emptyHint}</p>}
     </div>
   );
 }

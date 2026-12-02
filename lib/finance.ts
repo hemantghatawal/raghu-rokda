@@ -278,3 +278,17 @@ export function formatDuration(months: number): string {
   if (remainder > 0) parts.push(`${remainder} mo`);
   return parts.join(" ") || "0 mo";
 }
+
+/** A consistent planning average, independent of calendar month or salary cycle. */
+export function dailyPlanningAmount(monthlyAmount: number) {
+  return monthlyAmount / 30;
+}
+
+export function formatDailyCurrency(value: number) {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(value);
+}
