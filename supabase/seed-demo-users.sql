@@ -1,8 +1,18 @@
 -- Explicit demo fixture. Run on the intended project after applying its schema.
--- Reruns preserve existing demo users. These records cannot sign in.
+-- Reruns preserve existing demo users and their planner data. These records cannot sign in.
 begin;
 
 select pg_advisory_xact_lock(hashtext('raghu-demo-cohort-v1'));
+
+-- The UUID suffix alone exceeds Gmail's 30-character username limit.
+update auth.users
+set email = split_part(email, '@', 1) || '.' || replace(id::text, '-', '') || '@gmail.com',
+    updated_at = now()
+where raw_app_meta_data->>'demo_seed' = 'raghu-demo-cohort-v1'
+  and raw_app_meta_data->>'is_demo' = 'true'
+  and banned_until > now()
+  and encrypted_password is null
+  and split_part(email, '@', 2) = 'raghu-demo.invalid';
 
 create temporary table raghu_new_demo_users on commit drop as
 with names as (
@@ -16,7 +26,8 @@ with names as (
 ), cohort as (
   select n, md5('raghu-demo-cohort-v1:' || n)::uuid as id,
          first_name || ' ' || last_name as full_name,
-         lower(first_name || '.' || last_name) || '@raghu-demo.invalid' as email,
+         lower(first_name || '.' || last_name) || '.'
+           || md5('raghu-demo-cohort-v1:' || n) || '@gmail.com' as email,
          28000 + ((n * 619) % 197) * 500 as salary
   from names
 )
@@ -115,7 +126,11 @@ do $$
 begin
   if (select count(*) from public.profiles profile
       join auth.users account on account.id = profile.user_id
-      where account.raw_app_meta_data->>'demo_seed' = 'raghu-demo-cohort-v1') <> 140
+      where account.raw_app_meta_data->>'demo_seed' = 'raghu-demo-cohort-v1'
+        and split_part(account.email, '@', 2) = 'gmail.com'
+        and char_length(replace(split_part(account.email, '@', 1), '.', '')) > 30
+        and account.banned_until > now()
+        and account.encrypted_password is null) <> 140
      or exists (
         select 1 from raghu_new_demo_users demo
         where not exists (select 1 from public.expenses expense where expense.user_id = demo.id)
