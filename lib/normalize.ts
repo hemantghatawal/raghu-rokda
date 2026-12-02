@@ -14,6 +14,7 @@ function toNumber(value: number | string | null | undefined) {
 
 export function normalizeProfile(profile: DashboardProfile | null): DashboardProfile {
   return {
+    dashboard_note: profile?.dashboard_note ?? "",
     salary_day: profile?.salary_day ?? 1,
     monthly_salary: toNumber(profile?.monthly_salary),
     working_days_per_month: toNumber(profile?.working_days_per_month ?? 22),

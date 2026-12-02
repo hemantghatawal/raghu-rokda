@@ -3,6 +3,7 @@
 import { useMemo, useOptimistic, useState, useTransition } from "react";
 import { Settings2 } from "lucide-react";
 import { reorderItems } from "@/app/actions/planner";
+import { PersonalNote } from "@/components/personal-note";
 import { ExpenseTracker } from "@/components/expense-tracker";
 import { ChatWidget } from "@/components/chat-widget";
 import { DashboardSummary } from "@/components/planner-dashboard-parts/dashboard-summary";
@@ -178,6 +179,7 @@ export function PlannerDashboard({
   return (
     <div className="mx-auto grid max-w-7xl gap-4 px-3 py-4 sm:px-5 sm:py-6">
       <DashboardSummary summary={summary} profile={profile} />
+      <PersonalNote initialNote={profile.dashboard_note} />
 
       <div className="grid gap-4">
         <div

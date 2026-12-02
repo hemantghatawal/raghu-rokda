@@ -13,7 +13,7 @@ export type PlannerKind = "budget" | "debt" | "wishlist";
 
 export type DashboardProfile = Pick<
   Profile,
-  "salary_day" | "monthly_salary" | "working_days_per_month" | "working_hours_per_day" | "currency"
+  "dashboard_note" | "salary_day" | "monthly_salary" | "working_days_per_month" | "working_hours_per_day" | "currency"
 >;
 export type DashboardCategory = Pick<
   Category,

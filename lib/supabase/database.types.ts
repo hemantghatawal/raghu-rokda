@@ -13,6 +13,7 @@ export type Database = {
         Row: {
           id: string;
           user_id: string;
+          dashboard_note: string;
           salary_day: number;
           monthly_salary: number;
           working_days_per_month: number;
@@ -24,6 +25,7 @@ export type Database = {
         Insert: {
           id?: string;
           user_id: string;
+          dashboard_note?: string;
           salary_day?: number;
           monthly_salary?: number;
           working_days_per_month?: number;
@@ -35,6 +37,7 @@ export type Database = {
         Update: {
           id?: string;
           user_id?: string;
+          dashboard_note?: string;
           salary_day?: number;
           monthly_salary?: number;
           working_days_per_month?: number;

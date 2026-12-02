@@ -37,7 +37,7 @@ export async function fetchDashboardData(userId: string): Promise<DashboardLoadR
   const [profileResult, categoryResult, budgetResult, debtResult, wishlistResult, expenseResult] = await Promise.all([
     supabase
       .from("profiles")
-      .select("salary_day,monthly_salary,working_days_per_month,working_hours_per_day,currency")
+      .select("dashboard_note,salary_day,monthly_salary,working_days_per_month,working_hours_per_day,currency")
       .eq("user_id", userId)
       .maybeSingle(),
     supabase
