@@ -177,7 +177,7 @@ export function PlannerDashboard({
 
   return (
     <div className="mx-auto grid max-w-7xl gap-4 px-3 py-4 sm:px-5 sm:py-6">
-      <DashboardSummary summary={summary} />
+      <DashboardSummary summary={summary} profile={profile} />
 
       <div className="grid gap-4">
         <div

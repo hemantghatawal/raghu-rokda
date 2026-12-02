@@ -292,3 +292,12 @@ export function formatDailyCurrency(value: number) {
     maximumFractionDigits: 2
   }).format(value);
 }
+
+/** Uses the same salary / scheduled hours calculation as profile settings. */
+export function calculateWorkdayEarnings(monthlySalary: number, workingDays: number, hoursPerDay: number) {
+  const valid = Number.isFinite(monthlySalary) && monthlySalary >= 0 &&
+    Number.isFinite(workingDays) && workingDays > 0 &&
+    Number.isFinite(hoursPerDay) && hoursPerDay > 0;
+  const hourlyRate = valid ? monthlySalary / (workingDays * hoursPerDay) : 0;
+  return { hourlyRate, dailyEarnings: hourlyRate * (valid ? hoursPerDay : 0) };
+}

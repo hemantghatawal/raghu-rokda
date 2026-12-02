@@ -5,7 +5,9 @@ import {
   Tags
 } from "lucide-react";
 import type { ReactNode } from "react";
+import type { DashboardProfile } from "@/lib/types";
 import {
+  calculateWorkdayEarnings,
   dailyPlanningAmount,
   formatDailyCurrency,
   formatCurrency,
@@ -36,7 +38,10 @@ function categoryDetail(categories: BudgetCategorySummary[]) {
   return `${formatCurrency(top.amount)} · ${formatPercent(top.percentOfBudget)} of budget`;
 }
 
-export function DashboardSummary({ summary }: { summary: PlannerSummary }) {
+export function DashboardSummary({ summary, profile }: { summary: PlannerSummary; profile: DashboardProfile }) {
+  const { hourlyRate, dailyEarnings } = calculateWorkdayEarnings(
+    profile.monthly_salary, profile.working_days_per_month, profile.working_hours_per_day
+  );
   const savingsLabel =
     summary.monthlySavings >= 0
       ? `${signedCurrency(summary.monthlySavings)} left monthly`
@@ -93,7 +98,21 @@ export function DashboardSummary({ summary }: { summary: PlannerSummary }) {
         />
       </div>
       <div className="overflow-hidden rounded-md border border-line-faint bg-white">
-        <dl className="grid divide-y divide-line-faint sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+        <dl className="grid divide-y divide-line-faint md:grid-cols-3 md:divide-x md:divide-y-0">
+          <div className="min-w-0 px-4 py-3">
+            <dt className="text-xs font-medium text-ink-500">Daily earnings</dt>
+            <dd className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="text-xl font-semibold tabular-nums text-brand-700">
+                {formatDailyCurrency(dailyEarnings)}
+                <span className="ml-1 text-xs font-normal text-ink-400">/ workday</span>
+              </span>
+            </dd>
+            <p className="mt-1 text-xs leading-5 text-ink-500">
+              {formatDailyCurrency(hourlyRate)} / hour × {profile.working_hours_per_day} hours
+              <span className="block text-ink-400">{profile.working_days_per_month} working days / month · From settings</span>
+            </p>
+            {profile.monthly_salary === 0 && <p className="mt-1 text-xs text-ink-400">Set your salary in profile settings to see your daily earnings.</p>}
+          </div>
           <DailyAmount
             label="Daily EMI"
             monthlyAmount={summary.monthlyEmiTotal}
@@ -106,7 +125,7 @@ export function DashboardSummary({ summary }: { summary: PlannerSummary }) {
           />
         </dl>
         <p className="border-t border-line-faint bg-canvas px-4 py-2 text-[11px] leading-5 text-ink-500">
-          Planning averages · Monthly totals ÷ 30 days, not daily payment schedules.
+          Earnings are per working day. EMI and budget are monthly totals ÷ 30 calendar days, not daily payment schedules.
           EMIs already in your budget are included in both figures.
         </p>
       </div>

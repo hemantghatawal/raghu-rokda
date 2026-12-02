@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { LogOut, Save, UserRound } from "lucide-react";
 import { signOut } from "@/app/auth/actions";
 import { updateSalary } from "@/app/actions/planner";
-import { formatCurrency } from "@/lib/finance";
+import { calculateWorkdayEarnings, formatCurrency } from "@/lib/finance";
 
 type HeaderProfileProps = {
   userEmail: string;
@@ -32,9 +32,7 @@ export function HeaderProfile({
   const parsedDays = Number(daysDraft);
   const parsedHours = Number(hoursDraft);
   const monthlyWorkHours = parsedDays * parsedHours;
-  const hourlyRate = Number.isFinite(parsedSalary) && parsedSalary >= 0 && monthlyWorkHours > 0
-    ? parsedSalary / monthlyWorkHours
-    : 0;
+  const { hourlyRate } = calculateWorkdayEarnings(parsedSalary, parsedDays, parsedHours);
 
   useEffect(() => {
     setSalaryDayDraft(String(salaryDay));
