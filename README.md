@@ -101,3 +101,23 @@ Use New to enter a transaction directly in the table; category and payment mode
 accept both existing values and custom text. Search, property filters, and sort
 controls change the visible rows and table sum, while salary-cycle totals always
 include every expense in the period.
+
+### EMI progress
+
+Expand a debt row to set its original loan amount and number of regular EMIs
+already paid. An interest rate (including 0%) and monthly EMI are required.
+The detail panel shows installments paid/pending, total repaid, interest paid,
+estimated outstanding principal, and future interest avoidable by paying off now.
+Record an EMI increments the draft count for review before saving.
+
+Tracked balances and payoff forecasts derive from the original principal, current
+fixed rate, EMI and paid count. The balance cell becomes read-only; edit progress
+to correct it. Existing untracked balances remain unchanged. Paid-off tracked
+loans no longer contribute to total debt or monthly/daily EMI pressure. Recurring
+budget allocations remain user-managed. Interest estimates assume monthly
+reducing-balance interest and full regular payments, cap the final installment,
+and exclude fees, historical prepayments, missed payments and rate changes.
+The optional tenure field is not used to override the computed schedule.
+
+Apply `supabase/migrations/20261202000000_debt_emi_progress.sql` for existing
+installations before running this version. Fresh installs use `schema.sql`.

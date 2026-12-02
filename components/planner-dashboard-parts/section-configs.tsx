@@ -157,14 +157,18 @@ export const debtConfig: SectionConfig<DashboardDebtItem> = {
       emoji={item.emoji}
       onSave={(patch) => updateDebtItem(item.id, patch)}
     />,
-    <EditableNumberCell
-      key="amount"
-      value={item.amount}
-      required
-      align="right"
-      format={formatCurrency}
-      onSave={(amount) => updateDebtItem(item.id, { amount: amount ?? undefined })}
-    />,
+    item.original_principal !== null ? (
+      <span key="amount" title="Calculated from EMI progress. Update progress in this loan’s details." className="block text-right text-sm tabular-nums">{formatCurrency(item.amount)}</span>
+    ) : (
+      <EditableNumberCell
+        key="amount"
+        value={item.amount}
+        required
+        align="right"
+        format={formatCurrency}
+        onSave={(amount) => updateDebtItem(item.id, { amount: amount ?? undefined })}
+      />
+    ),
     <EditableNumberCell
       key="emi"
       value={item.monthly_emi}

@@ -1,3 +1,4 @@
+import { calculateLoanProgress } from "@/lib/loan-progress";
 import { budgetCycle, todayInIndia } from "@/lib/expenses";
 import {
   buildForecast,
@@ -117,6 +118,10 @@ function appendDebtData(
 
   lines.push(`DEBT MANAGEMENT — ${data.debtItems.length} item(s):`);
   for (const item of data.debtItems) {
+    if (item.original_principal !== null && item.interest_rate !== null && item.monthly_emi !== null) {
+      const progress = calculateLoanProgress(item.original_principal, item.interest_rate, item.monthly_emi, item.emis_paid);
+      lines.push(`EMI progress for ${item.name}: ${progress.paidInstallments} paid, ${progress.remainingInstallments} pending; estimated interest already paid ${formatCurrency(progress.interestPaid)}, future interest avoidable by paying off now ${formatCurrency(progress.remainingInterest)} before fees. Fixed-rate regular-payment estimate; no missed payments or previous prepayments assumed.`);
+    }
     const interest = item.interest_rate === null ? "no rate set" : `${item.interest_rate}% interest`;
     const tenure = item.tenure_months === null ? "no tenure set" : `${item.tenure_months} months`;
     const emi = item.monthly_emi === null ? "no EMI set" : `${formatCurrency(item.monthly_emi)} EMI`;

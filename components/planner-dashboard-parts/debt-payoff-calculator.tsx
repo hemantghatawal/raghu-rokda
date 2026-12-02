@@ -1,11 +1,19 @@
 "use client";
 
+import { DebtEmiProgress } from "./debt-emi-progress";
 import { useState } from "react";
 import { TrendingDown } from "lucide-react";
 import { formatCurrency, formatDuration, simulateLoanPayoff } from "@/lib/finance";
 import type { DashboardDebtItem } from "@/lib/types";
 
-export function DebtPayoffCalculator({
+export function DebtPayoffCalculator(props: { debt: DashboardDebtItem; monthlySavings: number }) {
+  return <div className="space-y-4">
+    <DebtEmiProgress key={`${props.debt.id}-${props.debt.original_principal}-${props.debt.emis_paid}`} debt={props.debt} />
+    {props.debt.amount > 0 && <ExtraPaymentCalculator {...props} />}
+  </div>;
+}
+
+function ExtraPaymentCalculator({
   debt,
   monthlySavings
 }: {
@@ -59,7 +67,7 @@ export function DebtPayoffCalculator({
               Cleared in {formatDuration(baseline.months)}
             </p>
             <p className="text-xs text-ink-500">
-              Total interest {formatCurrency(baseline.totalInterest)}
+              Future interest {formatCurrency(baseline.totalInterest)}
             </p>
           </div>
 
@@ -81,7 +89,7 @@ export function DebtPayoffCalculator({
               Cleared in {formatDuration(withExtra.months)}
             </p>
             <p className="text-xs text-ink-500">
-              Total interest {formatCurrency(withExtra.totalInterest)}
+              Future interest {formatCurrency(withExtra.totalInterest)}
             </p>
           </div>
         </div>
