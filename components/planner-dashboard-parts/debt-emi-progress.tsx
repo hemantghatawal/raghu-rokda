@@ -47,8 +47,36 @@ export function DebtEmiProgress({ debt }: { debt: DashboardDebtItem }) {
     </form>}
     {error && <p role="alert" className="mt-2 text-xs text-danger-700">{error}</p>}
     {progress && <>
-      <div className="mt-4 flex items-center justify-between gap-3 text-sm"><span><strong>{progress.paidInstallments}</strong> paid <span className="text-ink-400">of {progress.totalInstallments} estimated EMIs</span></span><span className="text-ink-500">{progress.remainingInstallments ? `${progress.remainingInstallments} pending` : <span className="inline-flex items-center gap-1 text-brand-700"><Check className="size-4" /> Paid off</span>}</span></div>
-      <progress aria-label="Installments paid" value={progress.paidInstallments} max={progress.totalInstallments} className="mt-2 h-1.5 w-full overflow-hidden rounded-full accent-brand-700" />
+      <div className="mt-4 rounded-md bg-canvas p-3">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+          <span className="font-medium text-ink-700">
+            {progress.remainingInstallments === 0 ? (
+              <span className="inline-flex items-center gap-1.5 text-brand-700"><Check className="size-4" aria-hidden /> All EMIs paid</span>
+            ) : "Repayment progress"}
+          </span>
+          <span className="font-semibold tabular-nums text-brand-700">
+            {Math.floor(progress.paidInstallments / progress.totalInstallments * 100)}% complete
+          </span>
+        </div>
+        <div
+          role="progressbar"
+          aria-label={`EMIs paid for ${debt.name}`}
+          aria-valuemin={0}
+          aria-valuemax={progress.totalInstallments}
+          aria-valuenow={progress.paidInstallments}
+          aria-valuetext={`${progress.paidInstallments} of ${progress.totalInstallments} EMIs paid; ${progress.remainingInstallments} pending`}
+          className="h-3 overflow-hidden rounded-full bg-line"
+        >
+          <div
+            className="h-full rounded-full bg-brand-700 transition-[width] duration-300 motion-reduce:transition-none"
+            style={{ width: `${progress.paidInstallments / progress.totalInstallments * 100}%` }}
+          />
+        </div>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
+          <span className="text-brand-700"><strong>{progress.paidInstallments}</strong> paid <span className="text-ink-500">of {progress.totalInstallments} estimated EMIs</span></span>
+          <span className="text-ink-500"><strong>{progress.remainingInstallments}</strong> pending</span>
+        </div>
+      </div>
       <dl className="mt-4 grid grid-cols-2 gap-x-5 gap-y-4 lg:grid-cols-4">
         <Figure label="Paid so far" value={progress.totalPaid} note={`Principal: ${formatDailyCurrency(progress.principalPaid)}`} />
         <Figure label="Interest already paid" value={progress.interestPaid} />
