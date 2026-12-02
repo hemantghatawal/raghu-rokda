@@ -76,11 +76,11 @@ The four planner tabs are **Expenses**, **Monthly Budget**, **Debt Management**,
 and **Wishlist**, with Expenses selected by default. Actual transactions
 are stored separately from recurring monthly budget allocations. Transactions
 support date, name, amount (including paise), category, payment mode, and notes;
-custom category and payment values from saved expenses are offered again.
+Expenses and Monthly Budget use shared categories. New categories added from either tab appear in both. Custom payment modes are offered again.
 Use the profile settings to choose a salary day (1–31). Each budget cycle runs
 from that day through the day before the next payday; short months clamp payday
 to their last day. Dates default to Asia/Kolkata. Historical comparisons use the
-current monthly budget plan, not a historical budget snapshot.
+current monthly budget plan, not a historical budget snapshot. The Expenses tab shows budgeted, spent, and remaining amounts by category. Older unmatched labels can be mapped across all cycles from the comparison panel.
 
 For an existing database, apply
 `supabase/migrations/20261124000000_expense_tracker.sql` before running this version.

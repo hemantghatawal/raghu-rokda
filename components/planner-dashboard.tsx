@@ -234,7 +234,7 @@ export function PlannerDashboard({
         ))}
         <div tabIndex={0} className="focus-ring min-w-0 rounded-xl" role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
           {activeTab === "expense" ? (
-            <ExpenseTracker expenses={expenses} salaryDay={profile.salary_day} budgetTotal={forecast.budgetTotal} categories={budgetCategories} />
+            <ExpenseTracker expenses={expenses} salaryDay={profile.salary_day} budgetItems={budgetView} categories={categories} onManageCategories={sectionContext.onManageCategories} />
           ) : activeTab === "budget" ? (
             <PlannerSection
               {...budgetConfig}
@@ -290,7 +290,7 @@ export function PlannerDashboard({
         </div>
       </div>
 
-      <ChatWidget activeTab={activeTab} budgetCategories={[...new Set([...budgetCategories, ...expenses.map(item => item.category)])]} paymentModes={[...new Set(expenses.map(item => item.payment_mode))]} />
+      <ChatWidget activeTab={activeTab} budgetCategories={budgetCategories} paymentModes={[...new Set(expenses.map(item => item.payment_mode))]} />
       {isManagingCategories ? (
         <CategoryManager categories={categories} onClose={() => setIsManagingCategories(false)} />
       ) : null}

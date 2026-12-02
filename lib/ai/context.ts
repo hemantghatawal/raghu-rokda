@@ -1,5 +1,5 @@
 import { calculateLoanProgress } from "@/lib/loan-progress";
-import { budgetCycle, todayInIndia } from "@/lib/expenses";
+import { budgetCycle, spendingByCategory, todayInIndia } from "@/lib/expenses";
 import {
   buildForecast,
   buildPlannerSummary,
@@ -87,6 +87,10 @@ export function buildSystemPrompt(tab: AssistantKind, data: DashboardData): stri
   lines.push("");
   appendWishlistData(lines, data, forecast);
 
+  lines.push("Actual spending vs. current monthly budget by category:");
+  for (const row of spendingByCategory(data.budgetItems, expenses)) {
+    lines.push(JSON.stringify({ category: row.category, budgeted: row.budgeted, spent: row.spent, left: row.budgeted ? row.remaining : null, unbudgeted: !row.budgeted, olderLabel: row.unlinked }));
+  }
   lines.push(`ACTUAL EXPENSES IN THIS CYCLE: ${expenses.length} total. Latest ${Math.min(expenses.length, 100)} listed below; totals above include all expenses.`);
   for (const item of expenses.slice(0, 100)) lines.push(JSON.stringify({ date: item.date, name: item.name, amount: item.amount, category: item.category, payment_mode: item.payment_mode, notes: item.details }));
   lines.push("=== END DATA ===");

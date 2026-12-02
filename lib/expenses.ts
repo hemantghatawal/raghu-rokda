@@ -16,9 +16,34 @@ export function budgetCycle(salaryDay: number, today = todayInIndia(), offset = 
   const end = new Date(next.getTime() - 86400000);
   return { start: start.toISOString().slice(0, 10), end: end.toISOString().slice(0, 10) };
 }
-export const DEFAULT_EXPENSE_CATEGORIES = ["Food & groceries", "Housing", "Transport", "Utilities", "Shopping", "Health", "Entertainment", "Other"];
 export const DEFAULT_PAYMENT_MODES = ["UPI", "Cash", "Debit card", "Credit card", "Bank transfer", "Other"];
 
 export function formatExpenseAmount(value: number) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value);
+}
+
+export function spendingByCategory(
+  budget: { category_id: string; category: string; amount: number }[],
+  expenses: { category_id: string | null; category: string; amount: number }[]
+) {
+  const totals = new Map<string, { key: string; category: string; budgeted: number; spent: number; unlinked: boolean }>();
+  function row(key: string, category: string, unlinked = false) {
+    const existing = totals.get(key);
+    if (existing) return existing;
+    const entry = { key, category, budgeted: 0, spent: 0, unlinked };
+    totals.set(key, entry);
+    return entry;
+  }
+
+  for (const item of budget) row(item.category_id, item.category).budgeted += Math.round(item.amount * 100);
+  for (const item of expenses) {
+    row(item.category_id ?? `legacy:${item.category}`, item.category, item.category_id === null).spent += Math.round(item.amount * 100);
+  }
+
+  return [...totals.values()].map(item => ({
+    ...item,
+    budgeted: item.budgeted / 100,
+    spent: item.spent / 100,
+    remaining: (item.budgeted - item.spent) / 100
+  })).sort((a, b) => a.category.localeCompare(b.category));
 }

@@ -4,17 +4,18 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDownUp, CalendarDays, ChevronLeft, ChevronRight, CreditCard, FileText, Hash, Plus, Search, Table2, Tag, Trash2, Type, X } from "lucide-react";
 import { createExpenses, deleteExpense, updateExpenseFields } from "@/app/actions/expenses";
-import { budgetCycle, todayInIndia, DEFAULT_EXPENSE_CATEGORIES, DEFAULT_PAYMENT_MODES, formatExpenseAmount } from "@/lib/expenses";
+import { budgetCycle, todayInIndia, DEFAULT_PAYMENT_MODES, formatExpenseAmount, spendingByCategory } from "@/lib/expenses";
 import { PropertyCell, PropertyTag } from "@/components/expense-tracker-parts/property-cell";
-import type { Expense } from "@/lib/types";
+import { BudgetComparison } from "@/components/expense-tracker-parts/budget-comparison";
+import type { DashboardBudgetItem, DashboardCategory, Expense } from "@/lib/types";
 import type { ExpenseInput } from "@/lib/validation";
 
 const fieldClass = "focus-ring w-full min-w-0 rounded-sm border border-transparent bg-transparent px-3 py-2 text-sm hover:bg-row-hover focus:border-brand-700 focus:bg-white";
 const toolClass = "focus-ring inline-flex items-center gap-1.5 rounded px-2 py-1.5 text-xs text-ink-500 hover:bg-black/5";
 const columns = [{ name: "Name", icon: Type }, { name: "Date", icon: CalendarDays }, { name: "Amount", icon: Hash }, { name: "Category", icon: Tag }, { name: "Payment mode", icon: CreditCard }, { name: "Notes", icon: FileText }];
 
-export function ExpenseTracker({ expenses, salaryDay, budgetTotal, categories }: {
-  expenses: Expense[]; salaryDay: number; budgetTotal: number; categories: string[];
+export function ExpenseTracker({ expenses, salaryDay, budgetItems, categories, onManageCategories }: {
+  expenses: Expense[]; salaryDay: number; budgetItems: DashboardBudgetItem[]; categories: DashboardCategory[]; onManageCategories: () => void;
 }) {
   const router = useRouter();
   const [offset, setOffset] = useState(0);
@@ -22,19 +23,22 @@ export function ExpenseTracker({ expenses, salaryDay, budgetTotal, categories }:
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("");
+  const [categoryFilter, setCategory] = useState("");
   const [payment, setPayment] = useState("");
   const [sort, setSort] = useState("date-desc");
   const nameRef = useRef<HTMLInputElement>(null);
   const cycle = budgetCycle(salaryDay, todayInIndia(), offset);
   const periodExpenses = expenses.filter(item => item.date >= cycle.start && item.date <= cycle.end);
+  const budgetTotal = budgetItems.reduce((sum, item) => sum + item.amount, 0);
   const total = periodExpenses.reduce((sum, item) => sum + item.amount, 0);
+  const legacyLabels = [...new Set(expenses.filter((item) => item.category_id === null).map((item) => item.category))].sort();
+  const categoryOptions = [...new Set([...categories.map((item) => item.name), ...legacyLabels])];
+  const category = categoryOptions.includes(categoryFilter) ? categoryFilter : "";
   const visible = periodExpenses.filter(item =>
     (!category || item.category === category) && (!payment || item.payment_mode === payment) &&
     `${item.name} ${item.category} ${item.payment_mode} ${item.details ?? ""}`.toLowerCase().includes(search.toLowerCase())
   ).sort((a, b) => sort === "amount-desc" ? b.amount - a.amount : sort === "amount-asc" ? a.amount - b.amount : sort === "name" ? a.name.localeCompare(b.name) : sort === "date-asc" ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
   const visibleTotal = visible.reduce((sum, item) => sum + item.amount, 0);
-  const categoryOptions = [...new Set([...categories, ...DEFAULT_EXPENSE_CATEGORIES, ...expenses.map(item => item.category)])];
   const paymentOptions = [...new Set([...DEFAULT_PAYMENT_MODES, ...expenses.map(item => item.payment_mode)])];
   const filtered = Boolean(search || category || payment);
 
@@ -75,6 +79,7 @@ export function ExpenseTracker({ expenses, salaryDay, budgetTotal, categories }:
       <div><span className="mr-2 text-ink-400">Budget</span><span className="tabular-nums">{formatExpenseAmount(budgetTotal)}</span></div>
       <div><span className="mr-2 text-ink-400">{total > budgetTotal ? "Over budget" : "Remaining"}</span><span className={`tabular-nums ${total > budgetTotal ? "text-danger-700" : "text-brand-700"}`}>{formatExpenseAmount(Math.abs(budgetTotal - total))}</span></div>
     </div>
+    <BudgetComparison rows={spendingByCategory(budgetItems, periodExpenses)} legacyLabels={legacyLabels} categories={categories} />
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-faint">
       <div className="flex items-center gap-2 border-b-2 border-ink-700 px-1 py-2.5 text-sm font-medium"><Table2 className="size-4" /> All expenses <span className="text-xs font-normal text-ink-400">{visible.length}</span></div>
       <div className="flex flex-wrap items-center gap-1 pb-1">
@@ -87,11 +92,12 @@ export function ExpenseTracker({ expenses, salaryDay, budgetTotal, categories }:
       <label className={`${toolClass} border border-line-faint`}><Tag className="size-3" /><select aria-label="Filter by category" value={category} onChange={e => setCategory(e.target.value)} className="max-w-40 bg-transparent"><option value="">All categories</option>{categoryOptions.map(value => <option key={value}>{value}</option>)}</select></label>
       <label className={`${toolClass} border border-line-faint`}><CreditCard className="size-3" /><select aria-label="Filter by payment mode" value={payment} onChange={e => setPayment(e.target.value)} className="max-w-40 bg-transparent"><option value="">All payment modes</option>{paymentOptions.map(value => <option key={value}>{value}</option>)}</select></label>
       {filtered && <button type="button" onClick={() => { setSearch(""); setCategory(""); setPayment(""); }} className={toolClass}><X className="size-3" /> Clear</button>}
+      <button type="button" onClick={onManageCategories} className={toolClass}>Manage shared categories</button>
       <span className="ml-auto hidden text-[11px] text-ink-400 sm:block">Click a cell to edit</span>
     </div>
     {error && <p role="alert" className="mb-2 rounded border border-danger-200 bg-danger-50 p-3 text-xs text-danger-700">{error}</p>}
     <form id="new-expense" onSubmit={event => { event.preventDefault(); void save(new FormData(event.currentTarget)); }} />
-    <datalist id="expense-category-options">{categoryOptions.map(value => <option key={value} value={value} />)}</datalist>
+    <datalist id="expense-category-options">{categories.map(({ id, name }) => <option key={id} value={name} />)}</datalist>
     <datalist id="expense-payment-options">{paymentOptions.map(value => <option key={value} value={value} />)}</datalist>
     <p className="mb-2 text-xs text-ink-500 lg:hidden">Swipe the table to see more columns.</p>
     <div className="rr-table-scroll pb-1" role="region" aria-label="Expenses table" tabIndex={0}><table className="rr-expense-table w-full min-w-[830px] table-fixed border-separate border-spacing-0 text-left text-sm">
@@ -110,7 +116,7 @@ export function ExpenseTracker({ expenses, salaryDay, budgetTotal, categories }:
         <td><input ref={nameRef} form="new-expense" name="name" aria-label="New expense name" required maxLength={120} placeholder="Untitled expense" className={fieldClass} disabled={busy} autoFocus /></td>
         <td><input form="new-expense" name="date" aria-label="New expense date" type="date" required defaultValue={offset === 0 ? todayInIndia() : cycle.start} className={fieldClass} disabled={busy} /></td>
         <td><input form="new-expense" name="amount" aria-label="New expense amount" type="number" min="0.01" step="0.01" max="9999999999.99" required placeholder="0.00" className={`${fieldClass} text-right`} disabled={busy} /></td>
-        <td><input form="new-expense" name="category" aria-label="New expense category" list="expense-category-options" maxLength={60} required defaultValue={category || "Other"} className={fieldClass} disabled={busy} /></td>
+        <td><input form="new-expense" name="category" aria-label="New expense category" list="expense-category-options" maxLength={60} required defaultValue={categories.some((item) => item.name === category) ? category : "Other"} className={fieldClass} disabled={busy} /></td>
         <td><input form="new-expense" name="payment_mode" aria-label="New expense payment mode" list="expense-payment-options" maxLength={60} required defaultValue={payment || "UPI"} className={fieldClass} disabled={busy} /></td>
         <td><input form="new-expense" name="details" aria-label="New expense notes" maxLength={500} placeholder="Empty" className={fieldClass} disabled={busy} /></td>
         <td><button type="button" aria-label="Cancel new expense" disabled={busy} onClick={() => setAdding(false)} className={toolClass}><X className="size-4" /></button></td>

@@ -114,7 +114,7 @@ export function CategoryManager({
                     type="button"
                     disabled={isPending || isOther}
                     onClick={() => {
-                      if (window.confirm(`Delete “${category.name}”? Its budget items will move to Other.`)) {
+                      if (window.confirm(`Delete “${category.name}”? Its budget items and expenses will move to Other.`)) {
                         run(() => deleteCategory(category.id), () => undefined);
                       }
                     }}

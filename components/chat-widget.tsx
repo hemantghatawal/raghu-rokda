@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, Loader2, MessageCircle, Send, X } from "lucide-react";
 import { createExpenses } from "@/app/actions/expenses";
 import { expenseSchema } from "@/lib/validation";
-import { DEFAULT_PAYMENT_MODES, DEFAULT_EXPENSE_CATEGORIES } from "@/lib/expenses";
+import { DEFAULT_PAYMENT_MODES } from "@/lib/expenses";
 import { createPlannerItems } from "@/app/actions/planner";
 import { extractPlannerItemsAction, type ExtractedItem } from "@/app/actions/assistant";
 import { formatExpenseAmount as formatCurrency } from "@/lib/expenses";
@@ -253,7 +253,7 @@ export function ChatWidget({
   return (
     <div role="dialog" aria-labelledby="assistant-title" onKeyDown={(event) => { if (event.key === "Escape" && !event.defaultPrevented) closeAssistant(); }} className="fixed inset-x-3 bottom-3 top-3 z-40 flex w-auto flex-col overflow-hidden rounded-lg border border-line bg-white shadow-2xl sm:inset-auto sm:bottom-5 sm:right-5 sm:top-auto sm:h-[560px] sm:max-h-[calc(100dvh-2.5rem)] sm:w-[380px] sm:rounded-xl">
       <datalist id={BUDGET_CATEGORY_LIST_ID}>
-        {[...new Set([...budgetCategories, ...DEFAULT_EXPENSE_CATEGORIES])].map((category) => (
+        {budgetCategories.map((category) => (
           <option key={category} value={category} />
         ))}
       </datalist>

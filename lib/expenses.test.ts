@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { budgetCycle, todayInIndia } from "./expenses";
+import { budgetCycle, spendingByCategory, todayInIndia } from "./expenses";
 import { expenseSchema } from "./validation";
 
 describe("salary cycles", () => {
@@ -31,4 +31,17 @@ describe("expense validation", () => {
       expect(expenseSchema.safeParse({ ...item, ...patch }).success).toBe(false);
     }
   });
+});
+
+it("compares linked categories even after a rename and keeps older labels unbudgeted", () => {
+  const rows = spendingByCategory(
+    [{ category_id: "food", category: "Groceries", amount: 100.10 },
+     { category_id: "food", category: "Groceries", amount: 10.20 }],
+    [{ category_id: "food", category: "Old name", amount: 120.35 },
+     { category_id: null, category: "Food & groceries", amount: 15 }]
+  );
+  expect(rows.find((row) => row.key === "food")).toMatchObject({
+    category: "Groceries", budgeted: 110.30, spent: 120.35, remaining: -10.05
+  });
+  expect(rows.find((row) => row.unlinked)).toMatchObject({ budgeted: 0, spent: 15 });
 });

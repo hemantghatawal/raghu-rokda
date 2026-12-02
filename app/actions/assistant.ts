@@ -1,6 +1,5 @@
 "use server";
 
-import { DEFAULT_EXPENSE_CATEGORIES } from "@/lib/expenses";
 import { createClient } from "@/lib/supabase/server";
 import { fetchDashboardData } from "@/lib/queries";
 import { extractPlannerItems } from "@/lib/ai/extract";
@@ -61,9 +60,7 @@ export async function extractPlannerItemsAction(
   if (!user) return { ok: false, error: "You must be signed in." };
 
   const dashboard = await fetchDashboardData(user.id);
-  const budgetCategories = dashboard.ok
-    ? [...new Set([...dashboard.data.budgetCategories, ...(tab === "expense" ? [...DEFAULT_EXPENSE_CATEGORIES, ...dashboard.data.expenses.map(item => item.category)] : [])])]
-    : DEFAULT_EXPENSE_CATEGORIES;
+  const budgetCategories = dashboard.ok ? dashboard.data.budgetCategories : [];
 
   let raw: unknown[];
   try {
