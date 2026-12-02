@@ -1,3 +1,4 @@
+import { calculateLoanProgress } from "@/lib/loan-progress";
 import type {
   DashboardBudgetItem,
   DashboardDebtItem,
@@ -103,7 +104,7 @@ export function buildPlannerSummary(params: {
 
   const totalDebt = params.debtItems.reduce((sum, item) => sum + item.amount, 0);
   const monthlyEmiTotal = params.debtItems.reduce(
-    (sum, item) => sum + (item.monthly_emi ?? 0),
+    (sum, item) => sum + (item.amount > 0 ? item.monthly_emi ?? 0 : 0),
     0
   );
   const activeWishlistItems = params.wishlistItems.filter((item) => item.is_active);
@@ -176,6 +177,10 @@ export function buildForecast(params: {
   // already sits in the budget). A debt without an EMI is paid down from
   // leftover monthly savings, just like the wishlist.
   const debtForecasts: ForecastEntry[] = params.debtItems.map((item) => {
+    if (item.original_principal !== null && item.interest_rate !== null && item.monthly_emi !== null) {
+      const progress = calculateLoanProgress(item.original_principal, item.interest_rate, item.monthly_emi, item.emis_paid);
+      return { id: item.id, monthsFromNow: progress.remainingInstallments, targetDate: addMonths(startDate, progress.remainingInstallments) };
+    }
     const emi = item.monthly_emi;
     if (emi !== null && emi > 0) {
       const monthsFromNow = Math.ceil(item.amount / emi);

@@ -465,3 +465,6 @@ drop policy if exists expenses_owner on public.expenses;
 create policy expenses_owner on public.expenses for all to authenticated
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 grant select, insert, update, delete on public.expenses to authenticated;
+alter table public.debt_items
+  add column if not exists original_principal numeric(12,2) check (original_principal > 0),
+  add column if not exists emis_paid integer not null default 0 check (emis_paid between 0 and 1200);

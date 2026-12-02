@@ -134,6 +134,8 @@ export type Database = {
           amount: number;
           interest_rate: number | null;
           tenure_months: number | null;
+          original_principal: number | null;
+          emis_paid: number;
           monthly_emi: number | null;
           details: string | null;
           sort_order: number;
@@ -148,6 +150,8 @@ export type Database = {
           amount: number;
           interest_rate?: number | null;
           tenure_months?: number | null;
+          original_principal?: number | null;
+          emis_paid?: number;
           monthly_emi?: number | null;
           details?: string | null;
           sort_order?: number;
@@ -162,6 +166,8 @@ export type Database = {
           amount?: number;
           interest_rate?: number | null;
           tenure_months?: number | null;
+          original_principal?: number | null;
+          emis_paid?: number;
           monthly_emi?: number | null;
           details?: string | null;
           sort_order?: number;

@@ -39,6 +39,8 @@ function debt(overrides: Partial<DebtItem>): DebtItem {
     interest_rate: null,
     tenure_months: null,
     monthly_emi: null,
+    original_principal: null,
+    emis_paid: 0,
     details: null,
     ...overrides
   };

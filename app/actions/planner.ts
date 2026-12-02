@@ -1,5 +1,6 @@
 "use server";
 
+import { calculateLoanProgress } from "@/lib/loan-progress";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -162,6 +163,15 @@ export async function updateDebtItem(id: string, patch: unknown) {
   const itemId = parseOrThrow(uuidSchema, id);
   const parsed = parseOrThrow(debtItemPatchSchema, patch);
   if (Object.keys(parsed).length === 0) return;
+  const { data: existing, error: loadError } = await supabase.from("debt_items").select("original_principal,emis_paid,interest_rate,monthly_emi").eq("id", itemId).eq("user_id", user.id).single();
+  throwIfError(loadError);
+  if (existing?.original_principal !== null && existing?.original_principal !== undefined) {
+    if (parsed.amount !== undefined) throw new Error("This balance is calculated from EMI progress. Update the original amount or EMIs paid in the loan details.");
+    const next = { ...existing, ...parsed };
+    if (next.interest_rate === null || next.monthly_emi === null) throw new Error("Tracked loans need an interest rate and monthly EMI.");
+    calculateLoanProgress(existing.original_principal, next.interest_rate, next.monthly_emi, next.emis_paid);
+  }
+
 
   const { error } = await supabase
     .from("debt_items")
@@ -373,5 +383,21 @@ export async function reorderItems(kind: PlannerKind, orderedIds: string[]) {
     p_ids: parsedIds
   });
   if (error) throw new Error(error.message);
+  revalidatePath("/");
+}
+
+export async function updateDebtProgress(id: string, input: unknown) {
+  const { supabase, user } = await requireUser();
+  const itemId = parseOrThrow(uuidSchema, id);
+  const parsed = parseOrThrow(z.object({
+    original_principal: z.coerce.number().finite().positive().max(9999999999.99).multipleOf(0.01),
+    emis_paid: z.coerce.number().int().min(0).max(1200)
+  }).strict(), input);
+  const { data: debt, error: loadError } = await supabase.from("debt_items").select("interest_rate,monthly_emi").eq("id", itemId).eq("user_id", user.id).single();
+  throwIfError(loadError);
+  if (!debt || debt.interest_rate === null || debt.monthly_emi === null) throw new Error("Set an interest rate (0 for interest-free loans) and monthly EMI first.");
+  calculateLoanProgress(parsed.original_principal, Number(debt.interest_rate), Number(debt.monthly_emi), parsed.emis_paid);
+  const { error } = await supabase.from("debt_items").update(parsed).eq("id", itemId).eq("user_id", user.id).select("id").single();
+  throwIfError(error);
   revalidatePath("/");
 }

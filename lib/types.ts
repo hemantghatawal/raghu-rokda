@@ -33,6 +33,8 @@ export type DashboardDebtItem = Pick<
   | "amount"
   | "interest_rate"
   | "tenure_months"
+  | "original_principal"
+  | "emis_paid"
   | "monthly_emi"
   | "details"
   | "sort_order"

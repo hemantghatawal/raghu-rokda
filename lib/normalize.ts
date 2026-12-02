@@ -1,3 +1,4 @@
+import { calculateLoanProgress } from "@/lib/loan-progress";
 import type {
   DashboardBudgetItem,
   DashboardCategory,
@@ -45,10 +46,16 @@ export function normalizeCategory(category: DashboardCategory): DashboardCategor
 }
 
 export function normalizeDebtItem(item: DashboardDebtItem): DashboardDebtItem {
+  const original = item.original_principal === null ? null : toNumber(item.original_principal);
+  const progress = original !== null && item.interest_rate !== null && item.monthly_emi !== null
+    ? calculateLoanProgress(original, toNumber(item.interest_rate), toNumber(item.monthly_emi), item.emis_paid)
+    : null;
   return {
     ...item,
     emoji: normalizeEmoji(item.emoji),
-    amount: toNumber(item.amount),
+    amount: progress?.remainingBalance ?? toNumber(item.amount),
+    original_principal: original,
+    emis_paid: item.emis_paid,
     interest_rate: item.interest_rate === null ? null : toNumber(item.interest_rate),
     tenure_months: item.tenure_months === null ? null : toNumber(item.tenure_months),
     monthly_emi: item.monthly_emi === null ? null : toNumber(item.monthly_emi),
