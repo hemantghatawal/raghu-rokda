@@ -1,33 +1,33 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #f7f8f3;
+  --color-canvas: #f3f5f1;
   --color-surface: #ffffff;
-  --color-line: #dde2dc;
+  --color-line: #d5ded6;
   --color-line-soft: #efeeeb;
-  --color-line-faint: #e7e5e2;
+  --color-line-faint: #e2e8e1;
 
-  --color-ink-900: #171a1f;
-  --color-ink-700: #2f2f2f;
-  --color-ink-500: #626a73;
-  --color-ink-400: #7d7772;
-  --color-ink-300: #8a9199;
-  --color-ink-200: #9b9690;
+  --color-ink-900: #162720;
+  --color-ink-700: #30433a;
+  --color-ink-500: #50645b;
+  --color-ink-400: #5b6d63;
+  --color-ink-300: #62756a;
+  --color-ink-200: #6a7a71;
   --color-ink-100: #b8b3ad;
 
   --color-brand-50: #eef4f1;
-  --color-brand-100: #f7f8f3;
+  --color-brand-100: #f3f5f1;
   --color-brand-200: #ccebe2;
-  --color-brand-700: #0f766e;
-  --color-brand-800: #115e59;
-  --color-brand-900: #134e4a;
+  --color-brand-700: #24674d;
+  --color-brand-800: #1a513d;
+  --color-brand-900: #153e30;
 
   --color-danger-50: #fef2f2;
   --color-danger-200: #fecaca;
   --color-danger-700: #b42318;
   --color-danger-900: #7a271a;
 
-  --color-row-hover: #fbfaf8;
+  --color-row-hover: #f3f7f3;
 }
 
 /* Base resets live in @layer base so Tailwind utilities can override them.
@@ -42,7 +42,7 @@
     margin: 0;
     background: var(--color-canvas);
     color: var(--color-ink-900);
-    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter",
+    font-family: var(--font-body), ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter",
       "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -66,71 +66,8 @@
 }
 
 .focus-ring:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--color-brand-700) 28%, transparent);
+  outline: 3px solid color-mix(in srgb, var(--color-brand-700) 65%, transparent);
   outline-offset: 2px;
-}
-
-/* --- Landing page (route /) --- */
-@keyframes rr-rise {
-  from {
-    opacity: 0;
-    transform: translateY(26px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes rr-float {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-9deg);
-  }
-  50% {
-    transform: translateY(-22px) rotate(-9deg);
-  }
-}
-
-@keyframes rr-marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes rr-word-enter {
-  from {
-    opacity: 0;
-    transform: translateY(55%);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.rr-rise {
-  opacity: 0;
-  animation: rr-rise 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.rr-float {
-  animation: rr-float 9s ease-in-out infinite;
-}
-
-.rr-marquee {
-  animation: rr-marquee 42s linear infinite;
-}
-
-.rr-word-enter {
-  animation: rr-word-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.rr-grain {
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
 }
 
 /* --- Loading states --- */
@@ -148,17 +85,59 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rr-rise {
-    animation: none;
-    opacity: 1;
+  .rr-loadbar { animation: none; width: 100%; }
+}
+
+@layer components {
+  .rr-display {
+    font-family: var(--font-display), Georgia, serif;
+    letter-spacing: -0.035em;
   }
-  .rr-float,
-  .rr-marquee,
-  .rr-word-enter {
-    animation: none;
+
+  .rr-surface {
+    @apply min-w-0 rounded-xl border border-line-faint bg-white;
   }
-  .rr-loadbar {
-    animation: none;
-    width: 100%;
+
+  .rr-primary {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-800;
   }
+
+  .rr-secondary {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold text-ink-700 transition-colors hover:bg-brand-50;
+  }
+
+  .rr-table-scroll {
+    container-type: inline-size;
+    @apply overflow-x-auto;
+  }
+
+  .rr-table-detail {
+    position: sticky;
+    left: 0;
+    width: 100cqw;
+  }
+}
+
+
+@media (max-width: 639px) {
+  .rr-expense-table :is(th, td):first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--color-surface);
+    box-shadow: 1px 0 var(--color-line);
+  }
+  .rr-planner-table thead th:last-child,
+  .rr-planner-table .rr-planner-row > td:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: var(--color-surface);
+    box-shadow: -1px 0 var(--color-line);
+  }
+}
+
+.rr-table-scroll:focus-visible {
+  outline: 2px solid var(--color-brand-700);
+  outline-offset: -2px;
 }
