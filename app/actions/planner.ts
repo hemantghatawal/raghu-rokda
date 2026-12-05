@@ -60,15 +60,18 @@ function randomEmoji(kind: PlannerKind) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-async function nextSortOrder(supabase: Supabase, table: AnyTable, userId: string) {
+async function nextSortOrder(supabase: Supabase, table: AnyTable, userId: string, count = 1) {
+  const prepend = table === "wishlist_items";
   const { data, error } = await supabase
     .from(table)
     .select("sort_order")
     .eq("user_id", userId)
-    .order("sort_order", { ascending: false })
+    .order("sort_order", { ascending: prepend })
     .limit(1)
     .maybeSingle();
   if (error) throw new Error(error.message);
+  // Reserve space before existing wishes while keeping bulk additions in input order.
+  if (prepend) return (data?.sort_order ?? count) - count;
   return (data?.sort_order ?? -1) + 1;
 }
 
@@ -250,7 +253,7 @@ export async function createPlannerItems(
   if (!Array.isArray(items) || items.length === 0) return { inserted: 0 };
   const slice = items.slice(0, MAX_BULK_ITEMS);
 
-  let sortOrder = await nextSortOrder(supabase, TABLE_BY_KIND[parsedKind], user.id);
+  let sortOrder = await nextSortOrder(supabase, TABLE_BY_KIND[parsedKind], user.id, slice.length);
 
   if (parsedKind === "budget") {
     const rows = [];

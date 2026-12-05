@@ -201,7 +201,18 @@ export const debtConfig: SectionConfig<DashboardDebtItem> = {
     />
   ],
   renderDetail: (item, ctx) => (
-    <DebtPayoffCalculator debt={item} monthlySavings={ctx.monthlySavings} />
+    <div className="space-y-3">
+      {item.amount > 0 && item.monthly_emi !== null && (
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+          <span className="text-ink-500">Daily EMI cost</span>
+          <span className="font-medium tabular-nums text-ink-900">
+            ≈ {formatCurrency(item.monthly_emi / 30)}/day
+          </span>
+          <span className="text-xs text-ink-500">Monthly EMI ÷ 30 days</span>
+        </div>
+      )}
+      <DebtPayoffCalculator debt={item} monthlySavings={ctx.monthlySavings} />
+    </div>
   )
 };
 
