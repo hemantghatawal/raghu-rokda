@@ -136,6 +136,7 @@ export type Database = {
       };
       debt_items: {
         Row: {
+          transfer_data: Json;
           id: string;
           user_id: string;
           name: string;
@@ -152,6 +153,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          transfer_data?: Json;
           id?: string;
           user_id: string;
           name: string;
@@ -168,6 +170,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          transfer_data?: Json;
           id?: string;
           user_id?: string;
           name?: string;
@@ -187,6 +190,7 @@ export type Database = {
       };
       wishlist_items: {
         Row: {
+          transfer_data: Json;
           id: string;
           user_id: string;
           name: string;
@@ -199,6 +203,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          transfer_data?: Json;
           id?: string;
           user_id: string;
           name: string;
@@ -211,6 +216,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          transfer_data?: Json;
           id?: string;
           user_id?: string;
           name?: string;
@@ -247,6 +253,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      transfer_planner_item: {
+        Args: { p_kind: string; p_id: string };
+        Returns: undefined;
+      };
       delete_category: {
         Args: { p_category_id: string };
         Returns: undefined;

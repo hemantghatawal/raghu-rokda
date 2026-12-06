@@ -2,7 +2,7 @@
 
 import { Fragment, useState, useTransition } from "react";
 import type { FormEvent, ReactNode } from "react";
-import { ChevronDown, GripVertical, Plus, Save, Trash2, X } from "lucide-react";
+import { ArrowRightLeft, ChevronDown, GripVertical, Plus, Save, Trash2, X } from "lucide-react";
 import {
   closestCenter,
   DndContext,
@@ -20,7 +20,7 @@ import {
   verticalListSortingStrategy
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { deleteItem } from "@/app/actions/planner";
+import { deleteItem, transferPlannerItem } from "@/app/actions/planner";
 import { formatCurrency } from "@/lib/finance";
 import type { ForecastEntry, PlannerKind } from "@/lib/types";
 import type { CreateAction, SectionConfigContext, TableHeader } from "./types";
@@ -65,12 +65,15 @@ export function PlannerSection<T extends SectionItem>({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [isTransferring, startTransfer] = useTransition();
+  const [transferError, setTransferError] = useState<string | null>(null);
+  const [transferNotice, setTransferNotice] = useState<string | null>(null);
   const formId = `new-${kind}-item-form`;
   const dragEnabled = items.length > 1;
   const amountColumnIndex = headers.findIndex((header) => header.label === "Amount");
   const amountTotal = items.reduce((sum, item) => sum + item.amount, 0);
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
@@ -80,6 +83,21 @@ export function PlannerSection<T extends SectionItem>({
     const oldIndex = items.findIndex((item) => item.id === active.id);
     const newIndex = items.findIndex((item) => item.id === over.id);
     onItemsChange(arrayMove(items, oldIndex, newIndex));
+  }
+
+  function handleTransfer(id: string) {
+    if (kind === "budget" || isTransferring) return;
+    setTransferError(null);
+    setTransferNotice(null);
+    startTransfer(async () => {
+      try {
+        await transferPlannerItem(kind, id);
+        setExpandedId(null);
+        setTransferNotice(`Moved to ${kind === "debt" ? "Wishlist" : "Debt"}. Extra details have been preserved.`);
+      } catch (error) {
+        setTransferError(error instanceof Error ? error.message : "Could not move item.");
+      }
+    });
   }
 
   async function handleCreateSubmit(event: FormEvent<HTMLFormElement>) {
@@ -116,6 +134,8 @@ export function PlannerSection<T extends SectionItem>({
         </p>
       )}
       <p className="px-4 py-2 text-xs text-ink-500 lg:hidden">Swipe the table to see more columns.</p>
+      {transferError && <p role="alert" className="px-4 py-2 text-sm text-danger-700">{transferError}</p>}
+      {transferNotice && <p role="status" className="px-4 py-2 text-sm text-brand-700">{transferNotice}</p>}
 
       {isAdding ? <form id={formId} onSubmit={handleCreateSubmit} /> : null}
 
@@ -130,15 +150,15 @@ export function PlannerSection<T extends SectionItem>({
           <div className="rr-table-scroll" tabIndex={0} role="region" aria-label={`${title} table`}>
             <table className="w-full min-w-[820px] table-fixed border-separate border-spacing-0 rr-planner-table text-sm">
               <colgroup>
-                <col style={{ width: 36 }} />
+                <col style={{ width: 52 }} />
                 {headers.map((header) => (
                   <col key={header.label} style={{ width: header.width }} />
                 ))}
-                <col style={{ width: renderDetail ? 64 : 40 }} />
+                <col style={{ width: kind === "budget" ? 40 : renderDetail ? 144 : 100 }} />
               </colgroup>
               <thead className="bg-white text-[13px] font-normal text-ink-400">
                 <tr className="h-10 border-b border-line-faint">
-                  <th className="w-9 px-2 py-2" aria-label="Reorder" />
+                  <th className="w-13 px-1 py-2" aria-label="Reorder" />
                   {headers.map((header) => (
                     <th
                       key={header.label}
@@ -161,7 +181,9 @@ export function PlannerSection<T extends SectionItem>({
                     <SortableRow
                       id={item.id}
                       kind={kind}
-                      dragEnabled={dragEnabled}
+                      dragEnabled={dragEnabled && !isTransferring}
+                      isTransferring={isTransferring}
+                      onTransfer={kind === "budget" ? undefined : () => handleTransfer(item.id)}
                       headers={headers}
                       cells={renderCells(item, {
                         ...sectionContext,
@@ -240,6 +262,8 @@ function SortableRow({
   cells,
   expandable = false,
   expanded = false,
+  isTransferring,
+  onTransfer,
   onToggleExpand
 }: {
   id: string;
@@ -249,10 +273,12 @@ function SortableRow({
   cells: ReactNode[];
   expandable?: boolean;
   expanded?: boolean;
+  isTransferring: boolean;
+  onTransfer?: () => void;
   onToggleExpand?: () => void;
 }) {
   const [, startTransition] = useTransition();
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id,
     disabled: !dragEnabled
   });
@@ -270,11 +296,12 @@ function SortableRow({
         isDragging ? "shadow-lg" : ""
       }`}
     >
-      <td className="px-2 py-2 align-middle">
+      <td className="px-1 py-0 align-middle">
         {dragEnabled ? (
           <button
             type="button"
-            className="focus-ring cursor-grab rounded p-1 text-ink-300 sm:opacity-0 transition-opacity hover:bg-canvas hover:text-ink-700 focus-visible:opacity-100 active:cursor-grabbing group-hover:opacity-100"
+            ref={setActivatorNodeRef}
+            className="focus-ring grid size-11 touch-none select-none place-items-center cursor-grab rounded text-ink-400 hover:bg-canvas hover:text-ink-700 active:cursor-grabbing"
             aria-label="Drag to reorder"
             {...attributes}
             {...listeners}
@@ -295,6 +322,18 @@ function SortableRow({
       ))}
       <td className="px-2 py-2 align-middle">
         <div className="flex items-center justify-end gap-0.5">
+          {onTransfer && (
+            <button
+              type="button"
+              disabled={isTransferring}
+              onClick={onTransfer}
+              aria-label={kind === "debt" ? "Move to Wishlist" : "Move to Debt"}
+              title={kind === "debt" ? "Move to Wishlist (loan details preserved)" : "Move to Debt (saved loan details restored)"}
+              className="focus-ring grid size-11 shrink-0 place-items-center rounded text-ink-500 hover:bg-canvas hover:text-ink-900 disabled:opacity-40"
+            >
+              <ArrowRightLeft className="size-4" aria-hidden />
+            </button>
+          )}
           {expandable ? (
             <button
               type="button"
@@ -310,6 +349,7 @@ function SortableRow({
           ) : null}
           <button
             type="button"
+            disabled={isTransferring}
             onClick={() => startTransition(() => deleteItem(kind, id))}
             className="focus-ring rounded p-1 text-ink-300 sm:opacity-0 transition-opacity hover:bg-danger-50 hover:text-danger-700 focus-visible:opacity-100 group-hover:opacity-100"
             aria-label="Delete item"

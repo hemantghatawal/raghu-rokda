@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowDownUp, CalendarDays, ChevronLeft, ChevronRight, CreditCard, FileText, Hash, Plus, Search, Table2, Tag, Trash2, Type, X } from "lucide-react";
+import { ArrowDownUp, CalendarDays, ChevronLeft, ChevronRight, CreditCard, FileText, Hash, Plus, Search, Sparkles, Table2, Tag, Trash2, Type, X } from "lucide-react";
 import { createExpenses, deleteExpense, updateExpenseFields } from "@/app/actions/expenses";
 import { budgetCycle, todayInIndia, DEFAULT_PAYMENT_MODES, formatExpenseAmount, spendingByCategory } from "@/lib/expenses";
 import { PropertyCell, PropertyTag } from "@/components/expense-tracker-parts/property-cell";
@@ -14,7 +14,8 @@ const fieldClass = "focus-ring w-full min-w-0 rounded-sm border border-transpare
 const toolClass = "focus-ring inline-flex items-center gap-1.5 rounded px-2 py-1.5 text-xs text-ink-500 hover:bg-black/5";
 const columns = [{ name: "Name", icon: Type }, { name: "Date", icon: CalendarDays }, { name: "Amount", icon: Hash }, { name: "Category", icon: Tag }, { name: "Payment mode", icon: CreditCard }, { name: "Notes", icon: FileText }];
 
-export function ExpenseTracker({ expenses, salaryDay, budgetItems, categories, onManageCategories }: {
+export function ExpenseTracker({ expenses, salaryDay, budgetItems, categories, onManageCategories, onAddWithAI }: {
+  onAddWithAI: () => void;
   expenses: Expense[]; salaryDay: number; budgetItems: DashboardBudgetItem[]; categories: DashboardCategory[]; onManageCategories: () => void;
 }) {
   const router = useRouter();
@@ -83,6 +84,7 @@ export function ExpenseTracker({ expenses, salaryDay, budgetItems, categories, o
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-faint">
       <div className="flex items-center gap-2 border-b-2 border-ink-700 px-1 py-2.5 text-sm font-medium"><Table2 className="size-4" /> All expenses <span className="text-xs font-normal text-ink-400">{visible.length}</span></div>
       <div className="flex flex-wrap items-center gap-1 pb-1">
+        <button type="button" onClick={onAddWithAI} className={`${toolClass} text-brand-700`}><Sparkles className="size-3.5" aria-hidden /> Add with AI</button>
         <label className="flex items-center gap-1 rounded px-2 text-ink-400"><Search className="size-3.5" /><input aria-label="Search expenses" placeholder="Search…" value={search} onChange={e => setSearch(e.target.value)} className="focus-ring w-28 rounded bg-transparent py-1.5 text-xs text-ink-700 sm:w-36" /></label>
         <label className={toolClass}><ArrowDownUp className="size-3.5" /><select aria-label="Sort expenses" value={sort} onChange={e => setSort(e.target.value)} className="max-w-32 bg-transparent"><option value="date-desc">Newest first</option><option value="date-asc">Oldest first</option><option value="amount-desc">Highest amount</option><option value="amount-asc">Lowest amount</option><option value="name">Name A–Z</option></select></label>
         <button type="button" onClick={newRow} disabled={busy} className="focus-ring rr-primary ml-1 !px-3"><Plus className="size-3.5" /> New expense</button>

@@ -74,18 +74,24 @@ function isItemValid(item: ExtractedItem): boolean {
 
 const BUDGET_CATEGORY_LIST_ID = "rr-budget-categories";
 
+export type AssistantMode = "closed" | "ask" | "add";
+
 export function ChatWidget({
   activeTab,
   budgetCategories,
-  paymentModes
+  paymentModes,
+  mode,
+  onModeChange
 }: {
   activeTab: AssistantKind;
   budgetCategories: string[];
   paymentModes: string[];
+  mode: AssistantMode;
+  onModeChange: (mode: AssistantMode) => void;
 }) {
   const router = useRouter();
-  const [isOpen, setIsOpen] = useState(false);
-  const [insertMode, setInsertMode] = useState(false);
+  const isOpen = mode !== "closed";
+  const insertMode = mode === "add";
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -99,7 +105,7 @@ export function ChatWidget({
   }, [isOpen]);
 
   function closeAssistant() {
-    setIsOpen(false);
+    onModeChange("closed");
     requestAnimationFrame(() => triggerRef.current?.focus());
   }
 
@@ -239,7 +245,7 @@ export function ChatWidget({
       <button
         type="button"
         ref={triggerRef}
-        onClick={() => setIsOpen(true)}
+        onClick={() => onModeChange("ask")}
         aria-label="Open Raghu Rokda AI Assistant"
         className="focus-ring fixed bottom-4 right-4 z-40 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-900 px-4 text-sm font-semibold text-white shadow-lg transition-transform hover:-translate-y-0.5 sm:bottom-5 sm:right-5"
       >
@@ -348,7 +354,7 @@ export function ChatWidget({
       >
         <div role="group" aria-label="Assistant mode" className="mb-3 grid grid-cols-2 gap-1 rounded-lg bg-canvas p-1">
           {[false, true].map((mode) => (
-            <button key={String(mode)} type="button" aria-pressed={insertMode === mode} disabled={isLoading} onClick={() => setInsertMode(mode)}
+            <button key={String(mode)} type="button" aria-pressed={insertMode === mode} disabled={isLoading} onClick={() => onModeChange(mode ? "add" : "ask")}
               className={`focus-ring rounded-md px-2 py-1.5 text-sm font-semibold ${insertMode === mode ? "bg-white text-brand-700 shadow-sm" : "text-ink-500 hover:text-ink-900"}`}>
               {mode ? "Add items" : "Ask a question"}
             </button>

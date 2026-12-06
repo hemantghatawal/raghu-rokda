@@ -121,3 +121,17 @@ The optional tenure field is not used to override the computed schedule.
 
 Apply `supabase/migrations/20261202000000_debt_emi_progress.sql` for existing
 installations before running this version. Fresh installs use `schema.sql`.
+
+### Move items between Debt and Wishlist
+
+Apply `supabase/migrations/20261205000000_transfer_planner_items.sql` to an existing
+Supabase database before using the row's **Move to Wishlist / Move to Debt** action.
+Fresh installations can use `supabase/schema.sql`.
+
+Transfers are atomic and retain the item's ID, stored amount, name, emoji, notes,
+and creation date. Debt-specific fields (interest, tenure, EMI, original principal,
+and EMIs paid) are saved while in Wishlist and restored when moved back. The
+Wishlist active/paused setting is likewise retained during a stay in Debt.
+Shared fields use their latest edits; destination ordering is assigned anew, with
+transferred wishes placed first. For tracked loans, the stored amount is retained;
+the remaining balance is calculated from the preserved EMI progress in Debt.

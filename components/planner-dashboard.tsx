@@ -5,7 +5,7 @@ import { ArrowDown, Gift, List, ReceiptIndianRupee, Settings2, Wallet } from "lu
 import { reorderItems } from "@/app/actions/planner";
 import { PersonalNote } from "@/components/personal-note";
 import { ExpenseTracker } from "@/components/expense-tracker";
-import { ChatWidget } from "@/components/chat-widget";
+import { ChatWidget, type AssistantMode } from "@/components/chat-widget";
 import { DashboardSummary } from "@/components/planner-dashboard-parts/dashboard-summary";
 import { CategoryManager } from "@/components/planner-dashboard-parts/category-manager";
 import { PlannerSection } from "@/components/planner-dashboard-parts/planner-section";
@@ -105,6 +105,7 @@ export function PlannerDashboard({
   categories,
   budgetCategories
 }: DashboardProps) {
+  const [assistantMode, setAssistantMode] = useState<AssistantMode>("closed");
   const [activeTab, setActiveTab] = useState<AssistantKind>("expense");
   const [isManagingCategories, setIsManagingCategories] = useState(false);
   const [, startTransition] = useTransition();
@@ -234,7 +235,7 @@ export function PlannerDashboard({
         ))}
         <div tabIndex={0} className="focus-ring min-w-0 rounded-xl" role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`}>
           {activeTab === "expense" ? (
-            <ExpenseTracker expenses={expenses} salaryDay={profile.salary_day} budgetItems={budgetView} categories={categories} onManageCategories={sectionContext.onManageCategories} />
+            <ExpenseTracker onAddWithAI={() => setAssistantMode("add")} expenses={expenses} salaryDay={profile.salary_day} budgetItems={budgetView} categories={categories} onManageCategories={sectionContext.onManageCategories} />
           ) : activeTab === "budget" ? (
             <PlannerSection
               {...budgetConfig}
@@ -290,7 +291,7 @@ export function PlannerDashboard({
         </div>
       </div>
 
-      <ChatWidget activeTab={activeTab} budgetCategories={budgetCategories} paymentModes={[...new Set(expenses.map(item => item.payment_mode))]} />
+      <ChatWidget mode={assistantMode} onModeChange={setAssistantMode} activeTab={activeTab} budgetCategories={budgetCategories} paymentModes={[...new Set(expenses.map(item => item.payment_mode))]} />
       {isManagingCategories ? (
         <CategoryManager categories={categories} onClose={() => setIsManagingCategories(false)} />
       ) : null}

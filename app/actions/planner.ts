@@ -375,6 +375,17 @@ export async function deleteItem(kind: PlannerKind, id: string) {
   revalidatePath("/");
 }
 
+export async function transferPlannerItem(kind: "debt" | "wishlist", id: string) {
+  const { supabase } = await requireUser();
+  const parsedKind = parseOrThrow(z.enum(["debt", "wishlist"]), kind);
+  const itemId = parseOrThrow(uuidSchema, id);
+  throwIfError((await supabase.rpc("transfer_planner_item", {
+    p_kind: parsedKind,
+    p_id: itemId
+  })).error);
+  revalidatePath("/");
+}
+
 export async function reorderItems(kind: PlannerKind, orderedIds: string[]) {
   const { supabase } = await requireUser();
   const parsedKind = parseOrThrow(plannerKindSchema, kind);

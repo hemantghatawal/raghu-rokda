@@ -31,6 +31,7 @@ function budget(overrides: Partial<DashboardBudgetItem>): DashboardBudgetItem {
 
 function debt(overrides: Partial<DebtItem>): DebtItem {
   return {
+    transfer_data: {},
     ...base,
     id: "debt-1",
     name: "Loan",
@@ -48,6 +49,7 @@ function debt(overrides: Partial<DebtItem>): DebtItem {
 
 function wishlist(overrides: Partial<WishlistItem>): WishlistItem {
   return {
+    transfer_data: {},
     ...base,
     id: "wish-1",
     name: "Laptop",
